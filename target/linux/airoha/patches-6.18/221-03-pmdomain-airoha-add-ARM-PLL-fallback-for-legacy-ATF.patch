@@ -93,7 +93,7 @@ Signed-off-by: Jimmie Nguyen <jimmienguyenoss@gmail.com>
 +#define EN7581_CPU_CLK_SRC_PLL2			3
 +
 +#define EN7581_CPU_FREQ_MIN_MHZ			500
-+#define EN7581_CPU_FREQ_MAX_MHZ			1200
++#define EN7581_CPU_FREQ_MAX_MHZ			1400
 +#define EN7581_CPU_FREQ_STEP_MHZ		50
 +
  struct airoha_cpu_pmdomain_priv {
@@ -106,10 +106,10 @@ Signed-off-by: Jimmie Nguyen <jimmienguyenoss@gmail.com>
 +	spinlock_t lock; /* serialises ARM PLL reprogramming */
 +};
 +
-+/* Performance state N is 500MHz + N * 50MHz, same as the ATF table */
++/* Performance state N is 700MHz + N * 50MHz */
 +static const u8 en7581_cpupll_pcw[] = {
-+	0x14, 0x16, 0x18, 0x1a, 0x1c, 0x1e, 0x20, 0x22, 0x24, 0x26,
-+	0x14, 0x15, 0x16, 0x17, 0x18,
++	0x1c, 0x1e, 0x20, 0x22, 0x24, 0x26, 0x28, 0x2a, 0x2c, 0x2e,
++	0x18, 0x19, 0x1a, 0x1b, 0x1c,
  };
  
 +static const u8 en7581_cpupll_posdiv[] = {
