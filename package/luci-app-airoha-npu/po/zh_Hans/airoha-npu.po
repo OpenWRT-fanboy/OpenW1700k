@@ -1,0 +1,616 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: luci-app-airoha-npu 1.3.1\n"
+"Report-Msgid-Bugs-To: https://github.com/luanmuc/luci-app-airoha-npu/issues\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"PO-Revision-Date: 2026-11-29 12:00+0800\n"
+"Last-Translator: luanmuc <luanmuc@users.noreply.github.com>\n"
+"Language: zh_Hans\n"
+"Language-Team: Chinese (Simplified)\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:63
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:257
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:290
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:303
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:439
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:453
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:483
+msgid "N/A"
+msgstr "不可用"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:88
+msgid "devmem is not available on this build"
+msgstr "此固件未启用 devmem"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:104
+msgid "TX"
+msgstr "发送"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:105
+msgid "RX"
+msgstr "接收"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:107
+msgid "TX Drop"
+msgstr "发送丢弃"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:109
+msgid "RX Drop"
+msgstr "接收丢弃"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:126
+#, javascript-format
+msgid "HW Offload: %s%%"
+msgstr "硬件卸载：%s%%"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:131
+#, javascript-format
+msgid "CPU: %s"
+msgstr "CPU：%s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:132
+#, javascript-format
+msgid "HWF: %s"
+msgstr "硬件转发：%s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:133
+#, javascript-format
+msgid "TX: %s"
+msgstr "发送：%s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:149
+#, javascript-format
+msgid "Drop %s"
+msgstr "丢弃 %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:158
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:450
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:486
+msgid "Active"
+msgstr "运行中"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:158
+msgid "Off"
+msgstr "关闭"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:160
+msgid "8x RISC-V via PCIe RAM"
+msgstr "8 核 RISC-V（PCIe RAM）"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:162
+msgid "Manages:"
+msgstr "负责："
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:163
+msgid "PPE init, WDMA rings, flow stats"
+msgstr "PPE 初始化、WDMA 环、流统计"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:170
+msgid "PPE Engines"
+msgstr "PPE 引擎"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:175
+msgid "Bound"
+msgstr "已绑定"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:179
+msgid "Total"
+msgstr "总数"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:208
+msgid "PSE Shared Buffer"
+msgstr "PSE 共享缓冲区"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:209
+#, javascript-format
+msgid "%d used / %d free (%s%%)"
+msgstr "已用 %d / 空闲 %d（%s%%）"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:217
+msgid "Internal Switch (1G LAN3/4)"
+msgstr "内部交换（1G LAN3/4）"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:218
+msgid "WAN (USXGMII 10G)"
+msgstr "WAN（USXGMII 10G）"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:219
+msgid "LAN2 (USXGMII 10G)"
+msgstr "LAN2（USXGMII 10G）"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:223
+msgid "CPU DMA 1"
+msgstr "CPU DMA 1"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:224
+msgid "CPU DMA 2"
+msgstr "CPU DMA 2"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:233
+msgid "PSE Port Queue Status"
+msgstr "PSE 端口队列状态"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:294
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:315
+#, javascript-format
+msgid "Error: %s"
+msgstr "错误：%s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:296
+#, javascript-format
+msgid "Could not set the governor: %s"
+msgstr "无法设置调频策略：%s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:301
+#, javascript-format
+msgid "Could not set the minimum frequency: %s"
+msgstr "无法设置最低频率：%s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:329
+#, javascript-format
+msgid "Could not set the maximum frequency: %s"
+msgstr "无法设置最高频率：%s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:325
+msgid "Unknown"
+msgstr "未知"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:338
+msgid "Confirm overclock"
+msgstr "确认超频"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:341
+msgid "Cancel"
+msgstr "取消"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:343
+msgid "Continue"
+msgstr "继续"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:351
+msgid "Applying..."
+msgstr "应用中..."
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:354
+#, javascript-format
+msgid "Failed: %s"
+msgstr "失败：%s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:356
+#, javascript-format
+msgid "CPU set to %d MHz"
+msgstr "CPU 已设为 %d MHz"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:358
+#, javascript-format
+msgid "Overclock request failed: %s"
+msgstr "超频请求失败：%s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:361
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:384
+msgid "Apply"
+msgstr "应用"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:369
+msgid "Not available: unrecognised SoC"
+msgstr "不可用：无法识别的 SoC"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:379
+#, javascript-format
+msgid "The frequency must be between %d and %d MHz"
+msgstr "频率必须在 %d 到 %d MHz 之间"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:387
+#, javascript-format
+msgid "Direct PLL write, %d-%d MHz. Tested up to %d MHz; not re-applied after reboot."
+msgstr "直接写 PLL，%d-%d MHz。实测最高 %d MHz；重启后不会自动恢复。"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:428
+msgid "Airoha SoC Status"
+msgstr "Airoha 芯片状态"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:432
+msgid "CPU Frequency"
+msgstr "CPU 频率"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:434
+msgid "Current Frequency"
+msgstr "当前频率"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:435
+msgid "Governor"
+msgstr "调频策略"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:436
+msgid "Min Frequency"
+msgstr "最低频率"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:437
+msgid "Max Frequency"
+msgstr "最高频率"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:446
+msgid "Governor and frequency limits are saved to /etc/config/cpufreq and re-applied at boot."
+msgstr "调频策略和频率上下限会保存到 /etc/config/cpufreq，并在开机时重新应用。"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:437
+msgid "Overclock"
+msgstr "超频"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:438
+msgid "CPU Cores"
+msgstr "CPU 核心数"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:439
+msgid "CPU Temperature"
+msgstr "CPU 温度"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:440
+msgid "SoC"
+msgstr "SoC"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:446
+msgid "NPU & Offload Engine"
+msgstr "NPU 与卸载引擎"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:448
+msgid "NPU Status"
+msgstr "NPU 状态"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:450
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:486
+#, javascript-format
+msgid "Active (%s)"
+msgstr "运行中（%s）"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:451
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:486
+msgid "Not Active"
+msgstr "未运行"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:452
+msgid "Firmware / Clock / Cores"
+msgstr "固件 / 时钟 / 核心"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:453
+#, javascript-format
+msgid "%s | %s | %d cores"
+msgstr "%s | %s | %d 核"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:454
+msgid "Reserved Memory"
+msgstr "保留内存"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:455
+#, javascript-format
+msgid "%s (%d regions)"
+msgstr "%s（%d 个区域）"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:459
+msgid "Frame Engine"
+msgstr "帧转发引擎"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:465
+msgid "PPE Flow Offload Entries"
+msgstr "PPE 硬件流表"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:468
+msgid "Index"
+msgstr "索引"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:468
+msgid "State"
+msgstr "状态"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:468
+msgid "Type"
+msgstr "类型"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:469
+msgid "Original Flow"
+msgstr "原始流"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:469
+msgid "New Flow"
+msgstr "新流"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:469
+msgid "Ethernet"
+msgstr "以太网"
+
+msgid "Bound only (BND)"
+msgstr "仅显示已绑定 (BND)"
+
+msgid "CDM channel only; direct PPE/WED hardware bypass is not counted here"
+msgstr "仅统计经由 CDM 通道的流量，硬件内部 PPE/WED 直通转发不计入此比例"
+
+#, javascript-format
+msgid "Errors: %d"
+msgstr "错误：%d"
+
+msgid "Filter IP / port / MAC / type..."
+msgstr "筛选 IP / 端口 / MAC / 类型..."
+
+#, javascript-format
+msgid "Frame Engine register view is not enabled on this SoC (%s)"
+msgstr "当前芯片平台（%s）未启用帧转发引擎寄存器视图"
+
+msgid "Frame Engine status unavailable"
+msgstr "无法获取帧转发引擎状态"
+
+#, javascript-format
+msgid "Free: %d / %d"
+msgstr "空闲：%d / %d"
+
+#, javascript-format
+msgid "HW Offload: %s%% (live) · total %s%%"
+msgstr "硬件卸载：%s%%（实时）· 累计 %s%%"
+
+#, javascript-format
+msgid "Installed: %d"
+msgstr "已安装：%d"
+
+msgid "Intra-BSS Wi-Fi Offload"
+msgstr "同 BSS 无线直通卸载"
+
+#, javascript-format
+msgid "Min Free: %d"
+msgstr "最低空闲：%d"
+
+msgid "No matching PPE entries"
+msgstr "无匹配的 PPE 流表项"
+
+msgid "Packets / Bytes"
+msgstr "包数 / 流量"
+
+msgid "STALL"
+msgstr "停滞"
+
+#, javascript-format
+msgid "Showing %d / %d (Bound %d, Total %d)"
+msgstr "显示 %d / %d（已绑定 %d，总计 %d）"
+
+msgid "Unbound IPv6 candidate slot"
+msgstr "未绑定的 IPv6 候选槽位"
+
+msgid "orig"
+msgstr "原MAC"
+
+msgid "preserve original source MAC"
+msgstr "保持原始源 MAC"
+
+msgid "Grant access to Airoha SoC status (NPU + CPU + Overclock)"
+msgstr "授予 Airoha 芯片状态访问权限（NPU + CPU + 超频）"
+
+msgid "OK"
+msgstr "正常"
+
+msgid "SoC Status"
+msgstr "芯片状态"
+
+msgid "Wi-Fi TDMA / NPU Ring"
+msgstr "Wi-Fi TDMA / NPU 环"
+
+msgid "resolved via IPv6 neighbor table"
+msgstr "通过 IPv6 邻居表解析"
+
+msgid "WRED On"
+msgstr "WRED 已启用"
+
+msgid "WRED Off"
+msgstr "WRED 已关闭"
+
+#, javascript-format
+msgid "%d clients"
+msgstr "%d 个终端"
+
+#, javascript-format
+msgid "%d cores"
+msgstr "%d 核"
+
+#, javascript-format
+msgid "%d online clients"
+msgstr "%d 台在线终端"
+
+msgid "Access"
+msgstr "接入方式"
+
+msgid "All"
+msgstr "全部"
+
+msgid "All Healthy"
+msgstr "全部正常"
+
+msgid "Buffer %"
+msgstr "缓冲水位 (%)"
+
+msgid "CPU Path"
+msgstr "CPU 慢路径"
+
+msgid "CPU Slow Lane"
+msgstr "CPU 慢车道"
+
+msgid "CPU SoftIRQ"
+msgstr "CPU 软中断"
+
+msgid "Click any client to highlight its forwarding lane across PPE, Wi-Fi WED/NPU, or CPU."
+msgstr "点击任意终端可单独高亮其经由 PPE、Wi-Fi WED/NPU 或 CPU 的完整转发路径。"
+
+msgid "Client / IP · MAC"
+msgstr "终端 / IP · MAC"
+
+msgid "Client Flow View"
+msgstr "终端流量走向"
+
+msgid "Client Live Traffic"
+msgstr "终端实时流量"
+
+msgid "Client Traffic Path"
+msgstr "终端流量走向"
+
+msgid "Congestion / Drops"
+msgstr "拥塞 / 丢包"
+
+#, javascript-format
+msgid "Drops: %s"
+msgstr "丢包：%s"
+
+msgid "Fair"
+msgstr "一般"
+
+msgid "First packet / fallback"
+msgstr "首包建链 / 未卸载回落"
+
+msgid "Flows / Bytes"
+msgstr "流数 / 累计流量"
+
+msgid "Free"
+msgstr "空闲"
+
+msgid "Good"
+msgstr "良好"
+
+msgid "HW"
+msgstr "硬件"
+
+msgid "HW Forward"
+msgstr "硬件转发"
+
+msgid "Hardware Offload"
+msgstr "硬件卸载"
+
+msgid "Hardware counters read directly from AN7581 Frame Engine registers and sysfs 64-bit MIBs."
+msgstr "硬件计数直接来自 AN7581 帧转发引擎寄存器与 sysfs 64 位 MIB。"
+
+msgid "Idle"
+msgstr "待机"
+
+msgid "Intra-BSS"
+msgstr "同 BSS"
+
+msgid "Intra-BSS Offload"
+msgstr "同 BSS 直通"
+
+#, javascript-format
+msgid "Intra-BSS: %d"
+msgstr "同 BSS 直通：%d"
+
+msgid "LAN"
+msgstr "局域网"
+
+msgid "LAN / Intra-BSS"
+msgstr "内网 / 同 BSS 直通"
+
+msgid "Live"
+msgstr "实时"
+
+msgid "Live Down / Up"
+msgstr "实时下行 / 上行"
+
+msgid "Live Forwarding Path"
+msgstr "实时转发通路"
+
+msgid "Live Rate"
+msgstr "实时速率"
+
+msgid "Local direct switching"
+msgstr "芯片内直通 · 不经外网"
+
+msgid "NPU Device"
+msgstr "NPU 设备"
+
+msgid "No active LAN clients detected"
+msgstr "暂无活跃局域网终端"
+
+msgid "No clients"
+msgstr "无终端"
+
+msgid "No matching online clients"
+msgstr "无匹配的在线终端"
+
+msgid "Offload Path"
+msgstr "卸载通路"
+
+msgid "PPE Fast Lane"
+msgstr "PPE 硬件快车道"
+
+msgid "PPE Hardware"
+msgstr "PPE 硬件直通"
+
+msgid "Packet Rate"
+msgstr "包速率 (Kpps)"
+
+msgid "Pause"
+msgstr "暂停"
+
+msgid "Paused"
+msgstr "已暂停"
+
+#, javascript-format
+msgid "Peak: %s %s"
+msgstr "峰值：%s %s"
+
+msgid "Poor"
+msgstr "较差"
+
+msgid "Real-Time Forwarding Trend"
+msgstr "实时转发趋势"
+
+msgid "Resume"
+msgstr "继续"
+
+msgid "SoC Port View"
+msgstr "芯片端口视图"
+
+msgid "SoftIRQ"
+msgstr "软中断"
+
+msgid "Switch between end-to-end client traffic flow and hardware GDM/CDM architecture."
+msgstr "支持在端到端终端流量走向与硬件 GDM/CDM 端口架构视图之间一键切换。"
+
+msgid "Throughput"
+msgstr "吞吐 (Mbps)"
+
+msgid "Throughput / Offload"
+msgstr "总吞吐 / 卸载率"
+
+msgid "WAN / Upstream"
+msgstr "外网 / 上游"
+
+msgid "Wired"
+msgstr "有线"
+
+msgid "Filter PPE flows by MAC (IPv4 & IPv6)"
+msgstr "按 MAC 过滤该终端的全部 PPE 流（含 IPv4 与 IPv6）"
+
+msgid "Hardware Interfaces"
+msgstr "硬件接口"
+
+msgid "Hardware Ports"
+msgstr "硬件端口状态"
+
+msgid "LAN Switching"
+msgstr "内网直通"
+
+msgid "Click any client to highlight its forwarding lane across PPE or CPU."
+msgstr "点击任意终端可单独高亮其经由 PPE 或 CPU 的完整转发路径。"
+
+#, javascript-format
+msgid "%d active"
+msgstr "%d 活动"
+
+msgid "Reset"
+msgstr "恢复默认"
+
+msgid "Resetting..."
+msgstr "正在恢复..."
+
+msgid "Restore stock governor, frequency limits, and exit overclock"
+msgstr "恢复默认调频策略与频率上下限，并退出超频状态"
+
+#, javascript-format
+msgid "CPU restored to defaults (%s, %s–%s)"
+msgstr "CPU 已恢复默认设置（%s，%s–%s）"
