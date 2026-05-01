@@ -1,0 +1,705 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-11-29 18:55+0800\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: Poedit 3.9\n"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:63
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:257
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:290
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:303
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:439
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:453
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:483
+msgid "N/A"
+msgstr "N/A"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:88
+msgid "devmem is not available on this build"
+msgstr "devmem no está disponible en esta compilación"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:104
+msgid "TX"
+msgstr "TX"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:105
+msgid "RX"
+msgstr "RX"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:107
+msgid "TX Drop"
+msgstr "TX descartada"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:109
+msgid "RX Drop"
+msgstr "RX descartada"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:126
+#, javascript-format
+msgid "HW Offload: %s%%"
+msgstr "Descarga de hardware: %s%%"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:131
+#, javascript-format
+msgid "CPU: %s"
+msgstr "CPU: %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:132
+#, javascript-format
+msgid "HWF: %s"
+msgstr "HWF: %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:133
+#, javascript-format
+msgid "TX: %s"
+msgstr "TX: %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:149
+#, javascript-format
+msgid "Drop %s"
+msgstr "Descartado %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:158
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:450
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:486
+msgid "Active"
+msgstr "Activo"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:158
+msgid "Off"
+msgstr "Apagado"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:160
+msgid "8x RISC-V via PCIe RAM"
+msgstr "8 núcleos RISC-V a través de la RAM PCIe"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:162
+msgid "Manages:"
+msgstr "Gestiona:"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:163
+msgid "PPE init, WDMA rings, flow stats"
+msgstr "Inicio de PPE, anillos WDMA y estadísticas de flujos"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:170
+msgid "PPE Engines"
+msgstr "Motores de PPE"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:175
+msgid "Bound"
+msgstr "Vinculados"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:179
+msgid "Total"
+msgstr "Total"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:208
+msgid "PSE Shared Buffer"
+msgstr "Búfer compartido de PSE"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:209
+#, javascript-format
+msgid "%d used / %d free (%s%%)"
+msgstr "%d usado / %d libre (%s%%)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:217
+msgid "Internal Switch (1G LAN3/4)"
+msgstr "Conmutador interno (Puertos LAN3 y LAN4 de 1Gbps)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:218
+msgid "WAN (USXGMII 10G)"
+msgstr "WAN (USXGMII de 10G)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:219
+msgid "LAN2 (USXGMII 10G)"
+msgstr "LAN2 (USXGMII de 10G)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:223
+msgid "CPU DMA 1"
+msgstr "CPU DMA 1"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:224
+msgid "CPU DMA 2"
+msgstr "CPU DMA 2"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:233
+msgid "PSE Port Queue Status"
+msgstr "Estado de la cola del puerto PSE"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:294
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:315
+#, javascript-format
+msgid "Error: %s"
+msgstr "Error: %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:296
+#, javascript-format
+msgid "Could not set the governor: %s"
+msgstr "No se pudo establecer el regulador: %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:317
+#, javascript-format
+msgid "Could not set the maximum frequency: %s"
+msgstr "No se pudo establecer la frecuencia máxima: %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:325
+msgid "Unknown"
+msgstr "Desconocido"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:338
+msgid "Confirm overclock"
+msgstr "Confirmar overclock"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:339
+#, javascript-format
+msgid ""
+"%d MHz is above %d MHz, which is as far as this has been tested. The board "
+"may run unstable or stop responding until it is power cycled."
+msgstr ""
+"%d MHz supera los %d MHz, que es el límite hasta el cual se ha probado. Es "
+"posible que la placa se vuelva inestable o deje de responder hasta que se "
+"reinicie la alimentación."
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:341
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:343
+msgid "Continue"
+msgstr "Continuar"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:351
+msgid "Applying..."
+msgstr "Aplicando..."
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:354
+#, javascript-format
+msgid "Failed: %s"
+msgstr "Fallido: %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:356
+#, javascript-format
+msgid "CPU set to %d MHz"
+msgstr "CPU configurada en %d MHz"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:358
+#, javascript-format
+msgid "Overclock request failed: %s"
+msgstr "Overclock fallido: %s"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:361
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:384
+msgid "Apply"
+msgstr "Aplicar"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:369
+msgid "Not available: unrecognised SoC"
+msgstr "No disponible: SoC no reconocido"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:379
+#, javascript-format
+msgid "The frequency must be between %d and %d MHz"
+msgstr "La frecuencia debe estar entre %d y %d MHz"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:387
+#, javascript-format
+msgid "Direct PLL write, %d-%d MHz. Tested up to %d MHz."
+msgstr "Escritura directa en PLL, %d-%d MHz. Probado hasta %d MHz."
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:428
+msgid "Airoha SoC Status"
+msgstr "Estado del SoC Airoha"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:432
+msgid "CPU Frequency"
+msgstr "Frecuencia de la CPU"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:434
+msgid "Current Frequency"
+msgstr "Frecuencia actual"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:435
+msgid "Governor"
+msgstr "Regulador"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:436
+msgid "Max Frequency"
+msgstr "Máx. frecuencia"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:437
+msgid "Overclock"
+msgstr "Overclock"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:438
+msgid "CPU Cores"
+msgstr "Núcleos de CPU"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:439
+msgid "CPU Temperature"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:440
+msgid "SoC"
+msgstr "SoC"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:446
+msgid "NPU & Offload Engine"
+msgstr "Motor de descarga y NPU"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:448
+msgid "NPU Status"
+msgstr "Estado de la NPU"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:450
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:486
+#, javascript-format
+msgid "Active (%s)"
+msgstr "Activo (%s)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:451
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:486
+msgid "Not Active"
+msgstr "No activo"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:452
+msgid "Firmware / Clock / Cores"
+msgstr "Firmware / Reloj / Núcleos"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:453
+#, javascript-format
+msgid "%s | %s | %d cores"
+msgstr "%s | %s | %d núcleos"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:454
+msgid "Reserved Memory"
+msgstr "Memoria reservada"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:455
+#, javascript-format
+msgid "%s (%d regions)"
+msgstr "%s (%d regiones)"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:459
+msgid "Frame Engine"
+msgstr "Motor de tramas"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:465
+msgid "PPE Flow Offload Entries"
+msgstr "Entradas de descarga de flujo de PPE"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:468
+msgid "Index"
+msgstr "Índice"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:468
+msgid "State"
+msgstr "Estado"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:468
+msgid "Type"
+msgstr "Tipo"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:469
+msgid "Original Flow"
+msgstr "Flujo original"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:469
+msgid "New Flow"
+msgstr "Nuevo flujo"
+
+#: htdocs/luci-static/resources/view/airoha_npu/status.js:469
+msgid "Ethernet"
+msgstr "Ethernet"
+
+#~ msgid "%d sta"
+#~ msgstr "%d estaciones"
+
+#~ msgid "Band %d"
+#~ msgstr "Banda %d"
+
+#~ msgid "CPU set to"
+#~ msgstr "CPU configurada en"
+
+#~ msgid "Direct PLL. Stock max 1200 MHz. Stable up to 1500 MHz."
+#~ msgstr "PLL directo. Máximo de fábrica: 1200 MHz. Estable hasta 1500 MHz."
+
+#~ msgid "Error:"
+#~ msgstr "Error:"
+
+#~ msgid "Failed:"
+#~ msgstr "Fallido:"
+
+#~ msgid "Fair"
+#~ msgstr "Tolerable"
+
+#~ msgid "Good"
+#~ msgstr "Bueno"
+
+#~ msgid "Grant access to Airoha SoC status (NPU + CPU + Overclock)"
+#~ msgstr "Otorgar acceso al estado del SoC Airoha (NPU + CPU + Overclock)"
+
+#~ msgid "Idle"
+#~ msgstr "Inactivo"
+
+#~ msgid "Must be 500-1600 MHz"
+#~ msgstr "Debe ser de 500 a 1600 MHz"
+
+#~ msgid "No clients"
+#~ msgstr "Sin clientes"
+
+#~ msgid "P7 WiFi DMA"
+#~ msgstr "P7 WiFi DMA"
+
+#~ msgid "Poor"
+#~ msgstr "Malo"
+
+#~ msgid "SoC Status"
+#~ msgstr "Procesadores"
+
+#~ msgid "The frequency must be between 500 and 1600 MHz"
+#~ msgstr "La frecuencia debe estar entre 500 y 1600 MHz"
+
+#~ msgid "Bound:"
+#~ msgstr "Atado:"
+
+#~ msgid "Bytes"
+#~ msgstr "Bytes"
+
+#~ msgid ""
+#~ "Direct PLL programming. Governor locked to performance. Stock max: 1200 "
+#~ "MHz. Tested stable up to 1500 MHz."
+#~ msgstr ""
+#~ "Programación directa por PLL. Regulador ajustado al rendimiento. Máxima "
+#~ "de fábrica: 1200 MHz. Estabilidad comprobada hasta 1500 MHz."
+
+#~ msgid "Failed to set governor:"
+#~ msgstr "No se pudo establecer el regulador:"
+
+#~ msgid "Failed to set max frequency:"
+#~ msgstr "No se pudo establecer la frecuencia máxima:"
+
+#~ msgid "Frequency must be 500-1600 MHz"
+#~ msgstr "La frecuencia debe ser de 500-1600 MHz"
+
+#~ msgid "NPU Clock / Cores"
+#~ msgstr "Reloj/núcleos de NPU"
+
+#~ msgid "NPU Firmware Version"
+#~ msgstr "Versión de firmware de la NPU"
+
+#~ msgid "NPU Information"
+#~ msgstr "Información de la NPU"
+
+#~ msgid "Not available"
+#~ msgstr "No disponible"
+
+#~ msgid "Offload Statistics"
+#~ msgstr "Estadísticas de descarga"
+
+#~ msgid "Overclock failed:"
+#~ msgstr "Overclock fallido:"
+
+#~ msgid "Packets"
+#~ msgstr "Packets"
+
+#~ msgid "Total:"
+#~ msgstr "Total:"
+
+#~ msgid "Unbound:"
+#~ msgstr "Desatado:"
+
+msgid "Bound only (BND)"
+msgstr "Solo enlazados (BND)"
+
+msgid "CDM channel only; direct PPE/WED hardware bypass is not counted here"
+msgstr "Solo canal CDM; el desvío directo PPE/WED por hardware no se contabiliza aquí"
+
+#, javascript-format
+msgid "Errors: %d"
+msgstr "Errores: %d"
+
+msgid "Filter IP / port / MAC / type..."
+msgstr "Filtrar IP / puerto / MAC / tipo..."
+
+#, javascript-format
+msgid "Frame Engine register view is not enabled on this SoC (%s)"
+msgstr "La vista de registros del motor de tramas no está habilitada en este SoC (%s)"
+
+msgid "Frame Engine status unavailable"
+msgstr "Estado del motor de tramas no disponible"
+
+#, javascript-format
+msgid "Free: %d / %d"
+msgstr "Libre: %d / %d"
+
+#, javascript-format
+msgid "HW Offload: %s%% (live) · total %s%%"
+msgstr "Descarga HW: %s%% (en vivo) · total %s%%"
+
+#, javascript-format
+msgid "Installed: %d"
+msgstr "Instalados: %d"
+
+msgid "Intra-BSS Wi-Fi Offload"
+msgstr "Descarga Wi-Fi intra-BSS"
+
+#, javascript-format
+msgid "Min Free: %d"
+msgstr "Mín. libre: %d"
+
+msgid "No matching PPE entries"
+msgstr "No hay entradas PPE coincidentes"
+
+msgid "Packets / Bytes"
+msgstr "Paquetes / Bytes"
+
+msgid "STALL"
+msgstr "BLOQUEO"
+
+#, javascript-format
+msgid "Showing %d / %d (Bound %d, Total %d)"
+msgstr "Mostrando %d / %d (Enlazados %d, Total %d)"
+
+msgid "Unbound IPv6 candidate slot"
+msgstr "Ranura candidata IPv6 sin enlazar"
+
+msgid "orig"
+msgstr "orig"
+
+msgid "preserve original source MAC"
+msgstr "conservar MAC de origen original"
+
+msgid "OK"
+msgstr "Normal"
+
+msgid "Wi-Fi TDMA / NPU Ring"
+msgstr "Anillo Wi-Fi TDMA / NPU"
+
+msgid "resolved via IPv6 neighbor table"
+msgstr "resuelto mediante la tabla de vecinos IPv6"
+
+msgid "WRED On"
+msgstr "WRED activo"
+
+msgid "WRED Off"
+msgstr "WRED inactivo"
+
+#, javascript-format
+msgid "%d clients"
+msgstr "%d clientes"
+
+#, javascript-format
+msgid "%d cores"
+msgstr "%d núcleos"
+
+#, javascript-format
+msgid "%d online clients"
+msgstr "%d clientes en línea"
+
+msgid "Access"
+msgstr "Acceso"
+
+msgid "All"
+msgstr "Todos"
+
+msgid "All Healthy"
+msgstr "Todo normal"
+
+msgid "Buffer %"
+msgstr "Búfer (%)"
+
+msgid "CPU Path"
+msgstr "Ruta CPU"
+
+msgid "CPU Slow Lane"
+msgstr "Ruta lenta CPU"
+
+msgid "CPU SoftIRQ"
+msgstr "SoftIRQ CPU"
+
+msgid "Click any client to highlight its forwarding lane across PPE, Wi-Fi WED/NPU, or CPU."
+msgstr "Haga clic en un cliente para resaltar su ruta de reenvío por PPE, Wi-Fi WED/NPU o CPU."
+
+msgid "Client / IP · MAC"
+msgstr "Cliente / IP · MAC"
+
+msgid "Client Flow View"
+msgstr "Flujo de clientes"
+
+msgid "Client Live Traffic"
+msgstr "Tráfico en vivo de clientes"
+
+msgid "Client Traffic Path"
+msgstr "Ruta de tráfico de clientes"
+
+msgid "Congestion / Drops"
+msgstr "Congestión / Descartes"
+
+#, javascript-format
+msgid "Drops: %s"
+msgstr "Descartes: %s"
+
+msgid "Fair"
+msgstr "Regular"
+
+msgid "First packet / fallback"
+msgstr "Primer paquete / respaldo"
+
+msgid "Flows / Bytes"
+msgstr "Flujos / Bytes"
+
+msgid "Free"
+msgstr "Libre"
+
+msgid "Good"
+msgstr "Bueno"
+
+msgid "HW"
+msgstr "HW"
+
+msgid "HW Forward"
+msgstr "Reenvío HW"
+
+msgid "Hardware Offload"
+msgstr "Descarga HW"
+
+msgid "Hardware counters read directly from AN7581 Frame Engine registers and sysfs 64-bit MIBs."
+msgstr "Contadores leídos directamente de los registros del motor de tramas AN7581 y MIBs de 64 bits."
+
+msgid "Idle"
+msgstr "Inactivo"
+
+msgid "Intra-BSS"
+msgstr "Intra-BSS"
+
+msgid "Intra-BSS Offload"
+msgstr "Descarga Intra-BSS"
+
+#, javascript-format
+msgid "Intra-BSS: %d"
+msgstr "Intra-BSS: %d"
+
+msgid "LAN"
+msgstr "LAN"
+
+msgid "LAN / Intra-BSS"
+msgstr "LAN / Intra-BSS"
+
+msgid "Live"
+msgstr "En vivo"
+
+msgid "Live Down / Up"
+msgstr "Bajada / Subida"
+
+msgid "Live Forwarding Path"
+msgstr "Ruta de reenvío en vivo"
+
+msgid "Live Rate"
+msgstr "Tasa en vivo"
+
+msgid "Local direct switching"
+msgstr "Conmutación local directa"
+
+msgid "NPU Device"
+msgstr "Dispositivo NPU"
+
+msgid "No active LAN clients detected"
+msgstr "No se detectaron clientes LAN activos"
+
+msgid "No clients"
+msgstr "Sin clientes"
+
+msgid "No matching online clients"
+msgstr "Sin clientes en línea coincidentes"
+
+msgid "Offload Path"
+msgstr "Ruta de descarga"
+
+msgid "PPE Fast Lane"
+msgstr "Vía rápida PPE"
+
+msgid "PPE Hardware"
+msgstr "PPE Hardware"
+
+msgid "Packet Rate"
+msgstr "Tasa de paquetes"
+
+msgid "Pause"
+msgstr "Pausar"
+
+msgid "Paused"
+msgstr "Pausado"
+
+#, javascript-format
+msgid "Peak: %s %s"
+msgstr "Pico: %s %s"
+
+msgid "Poor"
+msgstr "Malo"
+
+msgid "Real-Time Forwarding Trend"
+msgstr "Tendencia de reenvío en tiempo real"
+
+msgid "Resume"
+msgstr "Reanudar"
+
+msgid "SoC Port View"
+msgstr "Vista de puertos SoC"
+
+msgid "SoftIRQ"
+msgstr "SoftIRQ"
+
+msgid "Switch between end-to-end client traffic flow and hardware GDM/CDM architecture."
+msgstr "Cambie entre el flujo de clientes de extremo a extremo y la arquitectura de puertos GDM/CDM."
+
+msgid "Throughput"
+msgstr "Rendimiento"
+
+msgid "Throughput / Offload"
+msgstr "Rendimiento / Descarga"
+
+msgid "WAN / Upstream"
+msgstr "WAN / Salida"
+
+msgid "Wired"
+msgstr "Cableado"
+
+msgid "Filter PPE flows by MAC (IPv4 & IPv6)"
+msgstr "Filtrar flujos PPE por MAC (IPv4 e IPv6)"
+
+msgid "Hardware Interfaces"
+msgstr "Interfaces de hardware"
+
+msgid "Hardware Ports"
+msgstr "Puertos de hardware"
+
+msgid "LAN Switching"
+msgstr "Conmutación LAN"
+
+msgid "Click any client to highlight its forwarding lane across PPE or CPU."
+msgstr "Haga clic en cualquier cliente para resaltar su ruta de reenvío entre PPE o CPU."
+
+#, javascript-format
+msgid "%d active"
+msgstr "%d activos"
+
+msgid "Reset"
+msgstr "Restablecer"
+
+msgid "Resetting..."
+msgstr "Restableciendo..."
+
+msgid "Restore stock governor, frequency limits, and exit overclock"
+msgstr "Restaurar el gobernador y límites predeterminados y salir del overclock"
+
+#, javascript-format
+msgid "CPU restored to defaults (%s, %s–%s)"
+msgstr "CPU restablecida a valores predeterminados (%s, %s–%s)"
