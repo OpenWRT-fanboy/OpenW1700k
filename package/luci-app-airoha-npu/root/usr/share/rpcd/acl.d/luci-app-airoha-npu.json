@@ -1,0 +1,15 @@
+{
+	"luci-app-airoha-npu": {
+		"description": "Grant access to Airoha SoC status (NPU + CPU + Overclock)",
+		"read": {
+			"ubus": {
+				"luci.airoha_npu": [ "getStatus", "getPpeEntries", "getFrameEngine" ]
+			}
+		},
+		"write": {
+			"ubus": {
+				"luci.airoha_npu": [ "setGovernor", "setMinFreq", "setMaxFreq", "setOverclock", "resetCpuFreq" ]
+			}
+		}
+	}
+}

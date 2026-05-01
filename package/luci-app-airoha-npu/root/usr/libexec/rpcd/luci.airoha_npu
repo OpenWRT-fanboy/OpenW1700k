@@ -1,0 +1,1980 @@
+#!/bin/sh
+
+# Airoha SoC Status RPC backend for LuCI (NPU + CPU + Frame Engine + Overclock)
+
+ROOT="${AIROHA_NPU_ROOT:-}"
+
+# Escape a value for embedding in a JSON string literal.
+json_escape() {
+	printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr -d '\001-\037'
+}
+
+# printf %d aborts the whole JSON line when it sees an empty string or a
+# non-numeric value. Every counter read from procfs/sysfs goes through here.
+as_uint() {
+	case "$1" in
+		''|*[!0-9]*) echo 0 ;;
+		*) echo "$1" ;;
+	esac
+}
+
+# Zero-fork unsigned integer sanitizer: sets _U to $1 or 0.
+to_uint() {
+	case "$1" in
+		''|*[!0-9]*) _U=0 ;;
+		*) _U="$1" ;;
+	esac
+}
+
+# Save the CPU settings in the same UCI file luci-app-cpufreq uses, so a
+# reboot re-applies them and both pages see one source of truth. The write
+# is best-effort: a read-only /etc/config must not turn a successful sysfs
+# change into an error, so callers only report it as a warning.
+uci_persist_cpufreq() {
+	local key="$1" value="$2"
+
+	command -v uci > /dev/null 2>&1 || return 1
+	[ -f /etc/config/cpufreq ] || touch /etc/config/cpufreq 2>/dev/null || return 1
+	uci -q get cpufreq.cpufreq > /dev/null 2>&1 || \
+		uci -q set cpufreq.cpufreq=settings || return 1
+	uci -q set "cpufreq.cpufreq.$key=$value" || return 1
+	uci -q commit cpufreq || return 1
+	if [ -x /etc/init.d/airoha-npu ]; then
+		/etc/init.d/airoha-npu enabled 2>/dev/null || /etc/init.d/airoha-npu enable 2>/dev/null || true
+	fi
+	return 0
+}
+
+#
+# CPU PLL register map.
+#
+# The kernel never programs the PLL: cpufreq goes through SMC 0x82000301 and
+# BL31 does the work. Driving the PLL from here means reproducing what BL31
+# does, so the layout below mirrors plat/ecnt/en7523/ecnt_cpufreq.c in the
+# Airoha ATF tree. AN7583 and EN7581 differ, which is why overclocking a
+# AN7583 with the EN7581 addresses silently does nothing: the write-protect
+# magic differs, so every subsequent PLL write is ignored.
+#
+# Identical on both SoCs:
+CR_CPU_CLK_GATING=0x1fa201e0	# bit0 ARMPLL, bit1 PLL1, bit2 PLL2
+CR_ACLKEN_DIV=0x1efbe640	# [4:0] = 0x12
+CR_BUS_PLL_DIV=0x1efbe7c0	# [10:9] source select
+CR_PLL_WR_PROTECT=0x1fa20268
+
+CLK_SRC_ARMPLL=1
+CLK_SRC_PLL2=3
+
+# Upper bound for the direct PLL path. This is policy, not a hardware limit:
+# PCW is an 8 bit field, so the register layout allows far more than the
+# silicon will ever lock at. Kept overridable so a characterisation sweep can
+# look for the real ceiling - rpcd never sets it, so the UI keeps the default.
+: "${AIROHA_OC_MAX_MHZ:=1600}"
+
+# Lower bound: below this the clock switch has nothing useful to select. Not
+# overridable - there is no reason to sweep downwards.
+AIROHA_OC_MIN_MHZ=500
+
+# Identify the SoC. The compatible string is authoritative and needs no
+# devmem; the chip id register is a fallback for boards with an unusual DTS.
+airoha_soc() {
+	local compat hir
+
+	if [ -r "${ROOT}/proc/device-tree/compatible" ]; then
+		compat=$(tr '\0' '\n' < "${ROOT}/proc/device-tree/compatible" 2>/dev/null)
+		case "$compat" in
+		*airoha,an7583*|*airoha,en7583*) echo "an7583"; return ;;
+		*airoha,an7581*|*airoha,en7581*) echo "en7581"; return ;;
+		*airoha,en7523*) echo "en7523"; return ;;
+		esac
+	fi
+
+	if command -v devmem > /dev/null 2>&1; then
+		hir=$(devmem 0x1fb00064 2>/dev/null)
+		if [ -n "$hir" ]; then
+			case $(( ($hir >> 16) & 0xffff )) in
+			14) echo "en7581"; return ;;	# EN7581_HIR 0x0e
+			16) echo "an7583"; return ;;	# AN7583_HIR 0x10
+			esac
+		fi
+	fi
+
+	echo "unknown"
+}
+
+# Select the per-SoC PLL register map. Fails on an unknown SoC so callers
+# refuse to write anything rather than poke addresses at random.
+soc_pll_regs() {
+	case "$1" in
+	en7581)
+		WT_PROTECT_MAGIC=0x12
+		CR_CPUPLL_SDM_PCW=0x1fa202b4
+		# POSDIV and the CHG bit share one register.
+		CR_CPUPLL_SDM_PCW_CHG=0x1fa202b8
+		CR_CPUPLL_SDM_POSDIV=0x1fa202b8
+		POSDIV_SHIFT=4
+		;;
+	an7583)
+		WT_PROTECT_MAGIC=0x80
+		CR_CPUPLL_SDM_PCW=0x1fa202ac
+		# POSDIV lives in CR_CPUPLL_SDM_SSC_PRD, CHG in its own register.
+		CR_CPUPLL_SDM_PCW_CHG=0x1fa202b0
+		CR_CPUPLL_SDM_POSDIV=0x1fa202b8
+		POSDIV_SHIFT=18
+		;;
+	*)
+		return 1
+		;;
+	esac
+}
+
+# Current ARMPLL frequency in MHz, 0 if it cannot be determined.
+# Mirrors curr_armpll_clk_get(): posdiv 0 -> pcw*50, posdiv 1 -> pcw*25.
+# Verifies PCW stability across the POSDIV read so dynamic scaling cannot
+# produce a torn PCW/POSDIV combination (e.g. 36 * 50 = 1800 MHz).
+read_armpll_mhz() {
+	local pcw posdiv pcw2
+
+	command -v devmem > /dev/null 2>&1 || { echo 0; return; }
+	soc_pll_regs "$1" || { echo 0; return; }
+
+	pcw=$(devmem $CR_CPUPLL_SDM_PCW 2>/dev/null)
+	posdiv=$(devmem $CR_CPUPLL_SDM_POSDIV 2>/dev/null)
+	pcw2=$(devmem $CR_CPUPLL_SDM_PCW 2>/dev/null)
+	if [ "$pcw" != "$pcw2" ] && [ -n "$pcw2" ]; then
+		pcw="$pcw2"
+		posdiv=$(devmem $CR_CPUPLL_SDM_POSDIV 2>/dev/null)
+	fi
+	[ -n "$pcw" ] && [ -n "$posdiv" ] || { echo 0; return; }
+
+	pcw=$(( ($pcw >> 24) & 0xff ))
+	posdiv=$(( ($posdiv >> POSDIV_SHIFT) & 0x7 ))
+
+	case "$posdiv" in
+	0) echo $((pcw * 50)) ;;
+	1) echo $((pcw * 25)) ;;
+	*) echo 0 ;;
+	esac
+}
+
+# Switch the CPU clock mux, mirroring clk_src_switch(). Fails if the mux does
+# not read back as requested - ATF checks this too, and carrying on with a
+# half-switched mux is a good way to hang the board.
+clk_src_switch() {
+	local src="$1" val
+
+	# xtal is always on and has no gate; every other source needs one.
+	if [ "$src" -ne 0 ]; then
+		val=$(devmem $CR_CPU_CLK_GATING 2>/dev/null)
+		[ -n "$val" ] || return 1
+		pll_write $CR_CPU_CLK_GATING $(( val | (1 << (src - 1)) )) || return 1
+	fi
+
+	# L2C SRAM interface and MCU_BIU clock divider.
+	val=$(devmem $CR_ACLKEN_DIV 2>/dev/null)
+	[ -n "$val" ] || return 1
+	pll_write $CR_ACLKEN_DIV $(( (val & 0xFFFFFFE0) | 0x12 )) || return 1
+
+	val=$(devmem $CR_BUS_PLL_DIV 2>/dev/null)
+	[ -n "$val" ] || return 1
+	pll_write $CR_BUS_PLL_DIV $(( (val & 0xFFFFF9FF) | (src << 9) )) || return 1
+
+	val=$(devmem $CR_BUS_PLL_DIV 2>/dev/null)
+	[ -n "$val" ] || return 1
+	[ $(( (val >> 9) & 3 )) -eq "$src" ]
+}
+
+# Program one PLL register. Everything below funnels through here, so a failed
+# write is reported instead of leaving the clock tree half set.
+pll_write() {
+	devmem "$1" 32 "$(printf '0x%08X' "$2")" 2>/dev/null
+}
+
+clk_src_gate_off() {
+	local src="$1" val
+
+	val=$(devmem $CR_CPU_CLK_GATING 2>/dev/null)
+	[ -n "$val" ] || return 1
+	pll_write $CR_CPU_CLK_GATING $(( val & ~(1 << (src - 1)) ))
+}
+
+pll_write_protect() {
+	local val
+
+	val=$(devmem $CR_PLL_WR_PROTECT 2>/dev/null)
+	[ -n "$val" ] || return 1
+	case "$1" in
+	off) val=$(( (val & 0xFFFFFF00) | WT_PROTECT_MAGIC )) ;;
+	on)  val=$(( val & 0xFFFFFF00 )) ;;
+	*)   return 1 ;;
+	esac
+	pll_write $CR_PLL_WR_PROTECT "$val"
+}
+
+# Program PCW and POSDIV, then toggle the CHG bit so the PLL latches them.
+# EN7581 keeps POSDIV and CHG in one register, so both go out in a single
+# write. AN7583 spreads PCW, POSDIV and CHG over three separate registers.
+configure_armpll() {
+	local soc="$1" pcw="$2" posdiv="$3" val
+
+	val=$(devmem $CR_CPUPLL_SDM_PCW 2>/dev/null)
+	[ -n "$val" ] || return 1
+	pll_write $CR_CPUPLL_SDM_PCW $(( (val & 0x00FFFFFF) | (pcw << 24) )) || return 1
+
+	if [ "$soc" = "an7583" ]; then
+		val=$(devmem $CR_CPUPLL_SDM_POSDIV 2>/dev/null)
+		[ -n "$val" ] || return 1
+		pll_write $CR_CPUPLL_SDM_POSDIV $(( (val & 0xFFE3FFFF) | (posdiv << 18) )) || return 1
+	fi
+
+	# EN7581 keeps POSDIV and CHG in one register, so the mask carries posdiv;
+	# on AN7583 POSDIV was written above and only the CHG bit is toggled.
+	val=$(devmem $CR_CPUPLL_SDM_PCW_CHG 2>/dev/null)
+	[ -n "$val" ] || return 1
+	if [ "$soc" = "an7583" ]; then
+		:
+	else
+		val=$(( (val & 0xFFFFFF8F) | (posdiv << 4) ))
+	fi
+	if [ $(( val & 1 )) -eq 1 ]; then
+		val=$(( val & ~1 ))
+	else
+		val=$(( val | 1 ))
+	fi
+	pll_write $CR_CPUPLL_SDM_PCW_CHG "$val"
+}
+
+# Snapshot everything set_overclock() writes, so a failed attempt can be undone.
+# Returns non-zero if any read comes back empty: an unread value becomes zero in
+# shell arithmetic, and "restoring zero" would clear the PLL rather than restore it.
+pll_snapshot() {
+	PLL_SNAP_CLK_GATING=$(devmem $CR_CPU_CLK_GATING 2>/dev/null)
+	PLL_SNAP_ACLKEN_DIV=$(devmem $CR_ACLKEN_DIV 2>/dev/null)
+	PLL_SNAP_BUS_DIV=$(devmem $CR_BUS_PLL_DIV 2>/dev/null)
+	PLL_SNAP_PCW=$(devmem $CR_CPUPLL_SDM_PCW 2>/dev/null)
+	PLL_SNAP_PROTECT=$(devmem $CR_PLL_WR_PROTECT 2>/dev/null)
+	PLL_SNAP_CHG=$(devmem $CR_CPUPLL_SDM_PCW_CHG 2>/dev/null)
+	if [ "$CR_CPUPLL_SDM_POSDIV" = "$CR_CPUPLL_SDM_PCW_CHG" ]; then
+		PLL_SNAP_POSDIV=$PLL_SNAP_CHG
+	else
+		PLL_SNAP_POSDIV=$(devmem $CR_CPUPLL_SDM_POSDIV 2>/dev/null)
+	fi
+	for v in "$PLL_SNAP_CLK_GATING" "$PLL_SNAP_ACLKEN_DIV" "$PLL_SNAP_BUS_DIV" \
+	         "$PLL_SNAP_PCW" "$PLL_SNAP_PROTECT" "$PLL_SNAP_CHG" "$PLL_SNAP_POSDIV"; do
+		[ -n "$v" ] || return 1
+	done
+	return 0
+}
+
+pll_restore() {
+	# Clock mux first: land the CPU back on its original source before the
+	# frequency registers change underneath it. ACLKEN_DIV is written by
+	# clk_src_switch() too, so it belongs in the snapshot as well.
+	devmem $CR_ACLKEN_DIV 32 $(printf "0x%08X" $((PLL_SNAP_ACLKEN_DIV))) 2>/dev/null
+	devmem $CR_BUS_PLL_DIV 32 $(printf "0x%08X" $((PLL_SNAP_BUS_DIV))) 2>/dev/null
+	devmem $CR_CPUPLL_SDM_PCW 32 $(printf "0x%08X" $((PLL_SNAP_PCW))) 2>/dev/null
+	if [ "$CR_CPUPLL_SDM_POSDIV" != "$CR_CPUPLL_SDM_PCW_CHG" ]; then
+		devmem $CR_CPUPLL_SDM_POSDIV 32 $(printf "0x%08X" $((PLL_SNAP_POSDIV))) 2>/dev/null
+	fi
+	devmem $CR_CPUPLL_SDM_PCW_CHG 32 $(printf "0x%08X" $((PLL_SNAP_CHG))) 2>/dev/null
+	devmem $CR_CPU_CLK_GATING 32 $(printf "0x%08X" $((PLL_SNAP_CLK_GATING))) 2>/dev/null
+	devmem $CR_PLL_WR_PROTECT 32 $(printf "0x%08X" $((PLL_SNAP_PROTECT))) 2>/dev/null
+}
+
+# Parse /proc/iomem reserved ranges as a fallback when dmesg is unavailable
+# (kernel.dmesg_restrict=1, or a build without the dmesg applet). The output
+# has the same shape as the dmesg parser so the UI does not need two paths.
+read_iomem_regions() {
+	local first=1 line range name start end bytes size
+
+	while IFS= read -r line; do
+		case "$line" in
+			*[Nn][Pp][Uu]*) ;;
+			*) continue ;;
+		esac
+
+		range=${line%% : *}
+		[ "$range" = "$line" ] && continue
+		name=${line#* : }
+
+		start=${range%%-*}
+		end=${range##*-}
+		case "$start$end" in
+			''|*[!0-9a-fA-F]*) continue ;;
+		esac
+
+		bytes=$((0x$end - 0x$start + 1)) 2>/dev/null || continue
+		[ "$bytes" -gt 0 ] 2>/dev/null || continue
+		if [ "$bytes" -ge 1048576 ]; then
+			size="$((bytes / 1048576)) MiB"
+		elif [ "$bytes" -ge 1024 ]; then
+			size="$((bytes / 1024)) KiB"
+		else
+			size="$bytes B"
+		fi
+
+		[ "$first" -eq 0 ] && printf ','
+		first=0
+		printf '{"name":"%s","start":"0x%s","end":"0x%s","size":"%s","bytes":%s}' \
+			"$(json_escape "$name")" "$start" "$end" "$size" "$bytes"
+	done
+}
+
+# Read 32-bit big-endian integer from a DT binary property.
+dt_read_u32() {
+	[ -f "$1" ] || { echo ""; return; }
+	local hex
+	hex=$(hexdump -v -n 4 -e '4/1 "%02x"' "$1" 2>/dev/null)
+	[ -n "$hex" ] && printf '%d\n' "0x$hex" || echo ""
+}
+
+# Read first NUL-terminated string from a DT text property.
+dt_read_str() {
+	[ -f "$1" ] || { echo ""; return; }
+	tr '\0' '\n' < "$1" 2>/dev/null | head -n 1
+}
+
+fmt_bytes_human() {
+	local sz="$1"
+	if [ "$sz" -ge 1048576 ] && [ $((sz % 1048576)) -eq 0 ]; then
+		printf '%d MiB' $((sz / 1048576))
+	elif [ "$sz" -ge 1048576 ]; then
+		awk -v b="$sz" 'BEGIN { printf "%.1f MiB", b / 1048576 }'
+	elif [ "$sz" -ge 1024 ]; then
+		printf '%d KiB' $((sz / 1024))
+	else
+		printf '%d B' "$sz"
+	fi
+}
+
+# Parse /proc/device-tree/reserved-memory/* directly so NPU and QDMA memory
+# regions never vanish when the dmesg ring buffer wraps.
+parse_dt_reserved_memory() {
+	DT_NPU_REGIONS=""
+	DT_QDMA_REGIONS="[]"
+	DT_QDMA_POOL_PROFILE=""
+
+	local soc="$1"
+	local rmem_root="${ROOT}/proc/device-tree/reserved-memory"
+	[ -d "$rmem_root" ] || return
+
+	local acells scells
+	acells=$(dt_read_u32 "$rmem_root/#address-cells")
+	scells=$(dt_read_u32 "$rmem_root/#size-cells")
+	[ -z "$acells" ] && acells=2
+	[ -z "$scells" ] && scells=2
+
+	local npu_items="" qdma_items="" qdma0_bytes=0
+	local d name raw w1 w2 w3 w4 a_hi a_lo s_hi s_lo start size_b end start_hex end_hex size_h item
+	for d in "$rmem_root"/*; do
+		[ -d "$d" ] && [ -f "$d/reg" ] || continue
+		name=$(basename "$d")
+		case "$name" in
+			npu*|qdma*) ;;
+			*) continue ;;
+		esac
+		raw=$(hexdump -v -e '4/1 "%02x" " "' "$d/reg" 2>/dev/null)
+		[ -n "$raw" ] || continue
+		set -- $raw
+		w1="${1:-}" w2="${2:-}" w3="${3:-}" w4="${4:-}"
+		if [ "$acells" -eq 2 ] && [ "$scells" -eq 2 ]; then
+			[ -n "$w4" ] || continue
+			a_hi=$((0x$w1)); a_lo=$((0x$w2))
+			s_hi=$((0x$w3)); s_lo=$((0x$w4))
+		elif [ "$acells" -eq 2 ] && [ "$scells" -eq 1 ]; then
+			[ -n "$w3" ] || continue
+			a_hi=$((0x$w1)); a_lo=$((0x$w2))
+			s_hi=0; s_lo=$((0x$w3))
+		elif [ "$acells" -eq 1 ] && [ "$scells" -eq 1 ]; then
+			[ -n "$w2" ] || continue
+			a_hi=0; a_lo=$((0x$w1))
+			s_hi=0; s_lo=$((0x$w2))
+		else
+			continue
+		fi
+		start=$(( (a_hi << 32) | a_lo ))
+		size_b=$(( (s_hi << 32) | s_lo ))
+		[ "$size_b" -gt 0 ] 2>/dev/null || continue
+		end=$((start + size_b))
+		start_hex=$(printf '0x%08x' "$start")
+		end_hex=$(printf '0x%08x' "$end")
+		size_h=$(fmt_bytes_human "$size_b")
+		item=$(printf '{"name":"%s","start":"%s","end":"%s","size":"%s","bytes":%s}' \
+			"$(json_escape "${name%%@*}")" "$start_hex" "$end_hex" "$size_h" "$size_b")
+		case "$name" in
+			npu*)
+				[ -n "$npu_items" ] && npu_items="${npu_items},"
+				npu_items="${npu_items}${item}"
+				;;
+			qdma*)
+				[ -n "$qdma_items" ] && qdma_items="${qdma_items},"
+				qdma_items="${qdma_items}${item}"
+				case "$name" in
+					qdma0*) qdma0_bytes="$size_b" ;;
+				esac
+				;;
+		esac
+	done
+
+	[ -n "$npu_items" ] && DT_NPU_REGIONS="[${npu_items}]"
+	[ -n "$qdma_items" ] && DT_QDMA_REGIONS="[${qdma_items}]"
+	if [ "$soc" = "en7581" ]; then
+		if [ "$qdma0_bytes" -ge 33554432 ]; then
+			DT_QDMA_POOL_PROFILE="16K"
+		elif [ "$qdma0_bytes" -ge 16777216 ]; then
+			DT_QDMA_POOL_PROFILE="8K"
+		elif [ "$qdma0_bytes" -ge 8388608 ]; then
+			DT_QDMA_POOL_PROFILE="4K"
+		else
+			DT_QDMA_POOL_PROFILE="2K"
+		fi
+	fi
+}
+
+detect_wed() {
+	WED_ACTIVE="false"
+	HAS_WIFI="false"
+	local _phy w we
+	for _phy in "${ROOT}"/sys/class/ieee80211/*; do
+		if [ -e "$_phy" ]; then
+			HAS_WIFI="true"
+			break
+		fi
+	done
+	# CONFIG_NET_AIROHA_SOC_WED=y registers /sys/kernel/debug/wed0 on every
+	# AN7581 board even with no Wi-Fi radio attached; require an actual PHY.
+	[ "$HAS_WIFI" = "true" ] || return
+	for w in "${ROOT}"/sys/kernel/debug/wed*; do
+		if [ -d "$w" ]; then
+			WED_ACTIVE="true"
+			return
+		fi
+	done
+	if [ -f "${ROOT}/sys/module/mt7915e/parameters/wed_enable" ]; then
+		we=$(cat "${ROOT}/sys/module/mt7915e/parameters/wed_enable" 2>/dev/null)
+		[ "$we" = "Y" ] || [ "$we" = "1" ] && WED_ACTIVE="true"
+	fi
+}
+
+# Static boot-lifetime hardware cache (tmpfs) so repeated polls avoid scanning
+# the 252 KB NPU firmware binary and Device Tree blobs on every refresh.
+STATIC_CACHE="/tmp/.airoha_npu_static.cache"
+
+# Shell-quote a value safely for sourcing back from STATIC_CACHE.
+sh_quote() {
+	printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"
+}
+
+# Read first line of /proc/stat -> CPU_STAT_JSON (0 forks).
+read_cpu_stat() {
+	CPU_STAT_JSON='{"total":0,"idle":0,"softirq":0}'
+	[ -r "${ROOT}/proc/stat" ] || return
+	local tag u n s id io irq sirq st rest tot
+	IFS=' ' read -r tag u n s id io irq sirq st rest < "${ROOT}/proc/stat" 2>/dev/null || return
+	[ "$tag" = "cpu" ] || return
+	to_uint "$u"; u=$_U; to_uint "$n"; n=$_U; to_uint "$s"; s=$_U; to_uint "$id"; id=$_U
+	to_uint "$io"; io=$_U; to_uint "$irq"; irq=$_U; to_uint "$sirq"; sirq=$_U; to_uint "$st"; st=$_U
+	tot=$((u + n + s + id + io + irq + sirq + st))
+	CPU_STAT_JSON="{\"total\":${tot},\"idle\":$((id + io)),\"softirq\":${sirq}}"
+}
+
+# Read netdev rx/tx bytes with zero forks.
+read_netdev_bytes() {
+	local ifn="$1"
+	local base="${ROOT}/sys/class/net/$ifn/statistics"
+	NET_RX_B=0
+	NET_TX_B=0
+	[ -r "$base/rx_bytes" ] && read -r NET_RX_B < "$base/rx_bytes" 2>/dev/null
+	[ -r "$base/tx_bytes" ] && read -r NET_TX_B < "$base/tx_bytes" 2>/dev/null
+	to_uint "$NET_RX_B"; NET_RX_B=$_U
+	to_uint "$NET_TX_B"; NET_TX_B=$_U
+}
+
+WAN_PHYS_CACHE="/tmp/.airoha_npu_wan.cache"
+
+# Resolve the underlying physical hardware netdev for a virtual WAN interface
+# (PPPoE, 802.1Q VLAN, or bridge) so 64-bit hardware MIB counters reflect PPE
+# hardware-offloaded traffic that bypasses software virtual netdevs.
+resolve_wan_phys() {
+	local ifn="$1"
+	WAN_PHYS_IFACE=""
+	[ -n "$ifn" ] && [ "$ifn" != "br-lan" ] || return
+
+	# Fast path (0 forks): already a physical hardware netdev
+	if [ -e "${ROOT}/sys/class/net/$ifn/device" ]; then
+		WAN_PHYS_IFACE="$ifn"
+		return
+	fi
+
+	# Check 60s tmpfs cache (0 forks) on live rootfs
+	local now_s=0 up_raw c_ts=0 c_if="" c_phys=""
+	if [ -z "$ROOT" ] && [ -r /proc/uptime ]; then
+		read -r up_raw _ < /proc/uptime 2>/dev/null || up_raw=""
+		to_uint "${up_raw%%.*}"; now_s=$_U
+		if [ -r "$WAN_PHYS_CACHE" ]; then
+			IFS='|' read -r c_ts c_if c_phys < "$WAN_PHYS_CACHE" 2>/dev/null || c_ts=0
+			to_uint "$c_ts"; c_ts=$_U
+			if [ "$c_if" = "$ifn" ] && [ $((now_s - c_ts)) -lt 60 ] && [ "$now_s" -ge "$c_ts" ]; then
+				if [ -n "$c_phys" ] && [ -e "/sys/class/net/$c_phys/device" ] && [ ! -e "/sys/class/net/br-lan/brif/$c_phys" ]; then
+					WAN_PHYS_IFACE="$c_phys"
+				fi
+				return
+			fi
+		fi
+	fi
+
+	local cand="$ifn"
+	case "$cand" in
+		pppoe-*)
+			local sec="${cand#pppoe-}" udev=""
+			if [ -z "$ROOT" ] && command -v uci > /dev/null 2>&1; then
+				udev=$(uci -q get "network.${sec}.device" 2>/dev/null)
+				[ -z "$udev" ] && udev=$(uci -q get "network.${sec}.ifname" 2>/dev/null)
+				[ -z "$udev" ] && [ "$sec" != "wan" ] && udev=$(uci -q get network.wan.device 2>/dev/null)
+				[ -z "$udev" ] && [ "$sec" != "wan" ] && udev=$(uci -q get network.wan.ifname 2>/dev/null)
+			fi
+			cand="${udev%% *}"
+			;;
+	esac
+
+	# Unwrap VLAN subinterfaces (pon0.41 -> pon0) and virtual lowers (br-wan -> eth1)
+	local hop=0 lw lwn next_cand
+	while [ -n "$cand" ] && [ "$hop" -lt 3 ] && [ ! -e "${ROOT}/sys/class/net/$cand/device" ]; do
+		hop=$((hop + 1))
+		next_cand=""
+		case "$cand" in
+			*.*)
+				if [ -d "${ROOT}/sys/class/net/${cand%%.*}" ]; then
+					next_cand="${cand%%.*}"
+				fi
+				;;
+		esac
+		if [ -z "$next_cand" ]; then
+			for lw in "${ROOT}"/sys/class/net/"$cand"/lower_*; do
+				[ -e "$lw" ] || continue
+				lwn=${lw##*/lower_}
+				[ "$lwn" = "lo" ] || [ "$lwn" = "br-lan" ] && continue
+				if [ -e "${ROOT}/sys/class/net/$lwn/device" ]; then
+					next_cand="$lwn"
+					break
+				fi
+				[ -z "$next_cand" ] && next_cand="$lwn"
+			done
+		fi
+		[ -n "$next_cand" ] && [ "$next_cand" != "$cand" ] || break
+		cand="$next_cand"
+	done
+
+	if [ -n "$cand" ] && [ -e "${ROOT}/sys/class/net/$cand/device" ] && [ ! -e "${ROOT}/sys/class/net/br-lan/brif/$cand" ]; then
+		WAN_PHYS_IFACE="$cand"
+	fi
+
+	if [ -z "$ROOT" ]; then
+		printf '%d|%s|%s\n' "$now_s" "$ifn" "$WAN_PHYS_IFACE" > "${WAN_PHYS_CACHE}.tmp" 2>/dev/null && \
+			mv -f "${WAN_PHYS_CACHE}.tmp" "$WAN_PHYS_CACHE" 2>/dev/null || true
+	fi
+}
+
+# Detect active WAN interface (default IPv4 route) and its hardware byte counters (0 forks when cached/physical).
+detect_wan_info() {
+	WAN_IFACE=""
+	WAN_PHYS_IFACE=""
+	WAN_RX_B=0
+	WAN_TX_B=0
+	WAN_GDM=0
+	local is_br_mode=0
+	if [ -r "${ROOT}/proc/net/route" ]; then
+		local r_if r_dst r_rest
+		while IFS='	 ' read -r r_if r_dst r_rest; do
+			if [ "$r_dst" = "00000000" ] && [ "$r_if" != "lo" ] && [ "$r_if" != "Iface" ]; then
+				if [ "$r_if" = "br-lan" ]; then
+					is_br_mode=1
+				else
+					WAN_IFACE="$r_if"
+				fi
+				break
+			fi
+		done < "${ROOT}/proc/net/route"
+	fi
+	if [ -z "$WAN_IFACE" ] && [ "$is_br_mode" -eq 0 ] && [ -z "$ROOT" ] && command -v uci > /dev/null 2>&1; then
+		WAN_IFACE=$(uci -q get network.wan.device 2>/dev/null)
+		[ "$WAN_IFACE" = "br-lan" ] && WAN_IFACE=""
+	fi
+	if [ -z "$WAN_IFACE" ] && [ "$is_br_mode" -eq 0 ]; then
+		local cand
+		for cand in pppoe-wan wan pon0 eth1; do
+			if [ -d "${ROOT}/sys/class/net/$cand" ]; then
+				WAN_IFACE="$cand"
+				break
+			fi
+		done
+	fi
+	if [ -n "$WAN_IFACE" ]; then
+		resolve_wan_phys "$WAN_IFACE"
+		local wan_cnt_if="${WAN_PHYS_IFACE:-$WAN_IFACE}"
+		read_netdev_bytes "$wan_cnt_if"
+		WAN_RX_B="$NET_RX_B"
+		WAN_TX_B="$NET_TX_B"
+		# Map physical WAN iface to GDM id (1..4) if possible
+		local g_id ifs ifx
+		for g_id in 1 2 3 4; do
+			eval "ifs=\$GDM_IFACES_${g_id}"
+			for ifx in $ifs; do
+				if [ "$ifx" = "$wan_cnt_if" ]; then
+					WAN_GDM="$g_id"
+					break 2
+				fi
+			done
+		done
+		if [ "$WAN_GDM" -eq 0 ] && [ -n "$SW_PORTS_RAW" ]; then
+			for ifx in $SW_PORTS_RAW; do
+				if [ "$ifx" = "$wan_cnt_if" ]; then
+					WAN_GDM=1
+					break
+				fi
+			done
+		fi
+	fi
+	WAN_JSON="{\"iface\":\"${WAN_IFACE}\",\"phys_iface\":\"${WAN_PHYS_IFACE}\",\"gdm\":${WAN_GDM},\"rx_bytes\":${WAN_RX_B},\"tx_bytes\":${WAN_TX_B}}"
+}
+
+# Collect active AP bands (2.4 / 5 / 6 GHz) and per-station stats in one pass.
+# Caches the slow `iw dev` AP radio list for 60s in tmpfs while keeping
+# `iw dev <iface> station dump` live on every poll (<5 ms).
+WIFI_AP_CACHE="/tmp/.airoha_npu_wifi_ap.cache"
+
+collect_wifi() {
+	WIFI_BANDS_JSON="[]"
+	WIFI_STATIONS_JSON="[]"
+	WIFI_TOTAL_RX_B=0
+	WIFI_TOTAL_TX_B=0
+
+	[ -z "$ROOT" ] || return
+	[ -d /sys/class/ieee80211 ] || return
+	local _phy
+	for _phy in /sys/class/ieee80211/*; do
+		[ -e "$_phy" ] && break
+		return
+	done
+	command -v iw > /dev/null 2>&1 || return
+
+	local now_s=0 up_raw ap_list="" cache_ts=0
+	if [ -r /proc/uptime ]; then
+		read -r up_raw _ < /proc/uptime 2>/dev/null || up_raw=""
+		to_uint "${up_raw%%.*}"; now_s=$_U
+	fi
+	if [ -r "$WIFI_AP_CACHE" ]; then
+		local first_l="" cl
+		while IFS= read -r cl; do
+			if [ -z "$first_l" ]; then
+				first_l="$cl"
+				case "$cl" in
+					ts=*) to_uint "${cl#ts=}"; cache_ts=$_U ;;
+				esac
+				[ $((now_s - cache_ts)) -ge 60 ] || [ "$now_s" -lt "$cache_ts" ] && { ap_list=""; break; }
+			else
+				[ -n "$cl" ] && ap_list="${ap_list}${ap_list:+
+}${cl}"
+			fi
+		done < "$WIFI_AP_CACHE"
+	fi
+	if [ -z "$ap_list" ]; then
+		ap_list=$(iw dev 2>/dev/null | awk '
+		/^[[:space:]]*Interface / {
+			if (iface != "" && type == "AP")
+				printf "%d|%s|%d|%d|%d\n", freq+0, iface, ch+0, width+0, txp+0
+			iface = $2; type = ""; freq = 0; ch = 0; width = 0; txp = 0
+			next
+		}
+		/^[[:space:]]*type / { type = $2; next }
+		/^[[:space:]]*channel / {
+			ch = $2 + 0
+			if (match($0, /\([0-9]+ MHz\)/)) freq = substr($0, RSTART+1, RLENGTH-6) + 0
+			if (match($0, /width: [0-9]+ MHz/)) width = substr($0, RSTART+7, RLENGTH-11) + 0
+			next
+		}
+		/^[[:space:]]*txpower / { txp = int($2 + 0.5); next }
+		END {
+			if (iface != "" && type == "AP")
+				printf "%d|%s|%d|%d|%d\n", freq+0, iface, ch+0, width+0, txp+0
+		}' | sort -n -t'|' -k1,1)
+		{
+			printf 'ts=%d\n' "$now_s"
+			[ -n "$ap_list" ] && printf '%s\n' "$ap_list"
+		} > "${WIFI_AP_CACHE}.tmp" 2>/dev/null && mv -f "${WIFI_AP_CACHE}.tmp" "$WIFI_AP_CACHE" 2>/dev/null || true
+	fi
+
+	[ -n "$ap_list" ] || return
+
+	local bands_items="" sta_items="" line freq iface ch width txp band_name seen_bands=""
+	local st_out r_tag r1 r2 r3 r4 r5
+	for line in $ap_list; do
+		IFS='|' read -r freq iface ch width txp <<EOF
+$line
+EOF
+		[ -n "$iface" ] || continue
+		if [ "$freq" -ge 5900 ] 2>/dev/null; then
+			band_name="6 GHz"
+		elif [ "$freq" -ge 4900 ] 2>/dev/null; then
+			band_name="5 GHz"
+		else
+			band_name="2.4 GHz"
+		fi
+		# Single awk pass per AP interface; parse output in pure ash (0 extra forks)
+		st_out=$(iw dev "$iface" station dump 2>/dev/null | awk -v band="$band_name" -v ifn="$iface" '
+		function flush_sta() {
+			if (mac == "") return
+			n++
+			sum_tp += tp; sum_tr += tr; sum_rb += rb; sum_tb += tb
+			if (st != "") st = st ","
+			st = st sprintf("{\"mac\":\"%s\",\"band\":\"%s\",\"iface\":\"%s\",\"signal\":%d,\"tx_bitrate\":%d,\"inactive_ms\":%d,\"rx_bytes\":%.0f,\"tx_bytes\":%.0f,\"tx_packets\":%.0f,\"tx_retries\":%.0f}",
+				mac, band, ifn, sig+0, br+0, inact+0, rb, tb, tp, tr)
+		}
+		/^Station / {
+			flush_sta()
+			mac = tolower($2); sig = 0; br = 0; inact = -1; rb = 0; tb = 0; tp = 0; tr = 0
+			next
+		}
+		/inactive time:/ { inact = $3 + 0; next }
+		/rx bytes:/ { rb = $3 + 0; next }
+		/tx bytes:/ { tb = $3 + 0; next }
+		/tx packets:/ { tp = $3 + 0; next }
+		/tx retries:/ { tr = $3 + 0; next }
+		/^[[:space:]]*signal:/ { sig = $2 + 0; next }
+		/tx bitrate:/ { br = int($3 + 0.5); next }
+		END {
+			flush_sta()
+			printf "SUM|%d|%.0f|%.0f|%.0f|%.0f\n", n+0, sum_tp+0, sum_tr+0, sum_rb+0, sum_tb+0
+			if (st != "") printf "STA|%s\n", st
+		}')
+		local s_cnt=0 s_tp=0 s_tr=0 s_rb=0 s_tb=0 sta_part=""
+		while IFS='|' read -r r_tag r1 r2 r3 r4 r5; do
+			case "$r_tag" in
+				SUM)
+					to_uint "$r1"; s_cnt=$_U; to_uint "$r2"; s_tp=$_U; to_uint "$r3"; s_tr=$_U
+					to_uint "$r4"; s_rb=$_U; to_uint "$r5"; s_tb=$_U
+					;;
+				STA)
+					sta_part="$r1"
+					;;
+			esac
+		done <<EOF
+$st_out
+EOF
+		WIFI_TOTAL_RX_B=$((WIFI_TOTAL_RX_B + s_rb))
+		WIFI_TOTAL_TX_B=$((WIFI_TOTAL_TX_B + s_tb))
+
+		if [ -n "$sta_part" ]; then
+			[ -n "$sta_items" ] && sta_items="${sta_items},"
+			sta_items="${sta_items}${sta_part}"
+		fi
+
+		case ",$seen_bands," in
+			*",${band_name},"*)
+				# Skip duplicate band card when multiple VAPs share one radio
+				continue
+				;;
+		esac
+		seen_bands="${seen_bands},${band_name}"
+		[ -n "$bands_items" ] && bands_items="${bands_items},"
+		bands_items="${bands_items}{\"band\":\"${band_name}\",\"iface\":\"${iface}\",\"freq\":${freq},\"channel\":${ch},\"width\":${width},\"txpower\":${txp},\"clients\":${s_cnt},\"tx_packets\":${s_tp},\"tx_retries\":${s_tr},\"rx_bytes\":${s_rb},\"tx_bytes\":${s_tb}}"
+	done
+
+	WIFI_BANDS_JSON="[${bands_items}]"
+	WIFI_STATIONS_JSON="[${sta_items}]"
+}
+
+# Dynamically discover active GDM1..GDM4 ports, DSA switch labels, PON paths,
+# live link speeds, Wi-Fi WED presence, and port_id -> MAC map for IPv6 smac_id.
+discover_gdms() {
+	SW_PORTS_RAW=""
+	GDM_IFACES_1=""; GDM_IFACES_2=""; GDM_IFACES_3=""; GDM_IFACES_4=""
+	local eth_dt="" d
+	for d in "${ROOT}/proc/device-tree/soc/ethernet@1fb50000" "${ROOT}"/proc/device-tree/soc/ethernet@*; do
+		[ -d "$d" ] || continue
+		if [ -f "$d/compatible" ] && tr '\0' '\n' < "$d/compatible" 2>/dev/null | grep -qE 'airoha,(en7581|an7583)-eth'; then
+			eth_dt="$d"
+			break
+		fi
+	done
+
+	local sw_ports="" p lbl st
+	for p in "${ROOT}"/proc/device-tree/soc/switch@*/ports/port@* "${ROOT}"/proc/device-tree/soc/switch@*/ethernet-ports/port@*; do
+		[ -d "$p" ] || continue
+		st=$(dt_read_str "$p/status")
+		[ "$st" = "disabled" ] && continue
+		lbl=$(dt_read_str "$p/label")
+		[ -n "$lbl" ] && [ "$lbl" != "cpu" ] || continue
+		[ -n "$sw_ports" ] && sw_ports="${sw_ports}, "
+		sw_ports="${sw_ports}${lbl}"
+		SW_PORTS_RAW="${SW_PORTS_RAW} ${lbl}"
+	done
+
+	detect_wed
+
+	local gdm_id gdm_node gdm_st pse_port enabled role ifaces mac first_if sp oper
+	local items="" smac_items=""
+
+	for gdm_id in 1 2 3 4; do
+		case "$gdm_id" in
+			1) pse_port=1 ;;
+			2) pse_port=2 ;;
+			3) pse_port=3 ;;
+			4) pse_port=9 ;;
+		esac
+
+		gdm_node="${eth_dt}/ethernet@${gdm_id}"
+		enabled="false"
+		role=""
+		ifaces=""
+		mac=""
+
+		if [ -n "$eth_dt" ] && [ -d "$gdm_node" ]; then
+			gdm_st=$(dt_read_str "$gdm_node/status")
+			[ "$gdm_st" != "disabled" ] && enabled="true"
+		fi
+
+		if [ "$enabled" = "true" ]; then
+			local sub sub_st sub_name
+			for sub in "$gdm_node"/ethernet-port@*; do
+				[ -d "$sub" ] || continue
+				sub_st=$(dt_read_str "$sub/status")
+				[ "$sub_st" = "disabled" ] && continue
+				sub_name=$(dt_read_str "$sub/openwrt,netdev-name")
+				[ -n "$sub_name" ] || continue
+				[ -n "$ifaces" ] && ifaces="${ifaces} "
+				ifaces="${ifaces}${sub_name}"
+			done
+
+			if [ -z "$ifaces" ]; then
+				local own_name
+				own_name=$(dt_read_str "$gdm_node/openwrt,netdev-name")
+				[ -n "$own_name" ] && ifaces="$own_name"
+			fi
+
+			if [ -z "$ifaces" ]; then
+				if [ -e "$gdm_node/airoha,pon-data-path" ] && [ -d "${ROOT}/sys/class/net/pon0" ]; then
+					ifaces="pon0"
+				elif [ "$gdm_id" = "1" ] && [ -d "${ROOT}/sys/class/net/eth0" ]; then
+					ifaces="eth0"
+				elif [ "$gdm_id" = "2" ] && [ -d "${ROOT}/sys/class/net/wan" ]; then
+					ifaces="wan"
+				elif [ "$gdm_id" = "2" ] && [ -d "${ROOT}/sys/class/net/eth1" ]; then
+					ifaces="eth1"
+				fi
+			fi
+
+			if [ "$gdm_id" = "1" ] && [ -n "$sw_ports" ]; then
+				role="Switch (${sw_ports})"
+			elif [ -e "$gdm_node/airoha,pon-data-path" ]; then
+				role="PON (${ifaces:-pon0})"
+			else
+				local iface_parts="" ifn sp_str
+				for ifn in $ifaces; do
+					sp_str=""
+					if [ -d "${ROOT}/sys/class/net/$ifn" ]; then
+						oper=$(cat "${ROOT}/sys/class/net/$ifn/operstate" 2>/dev/null)
+						sp=$(cat "${ROOT}/sys/class/net/$ifn/speed" 2>/dev/null)
+						if [ "$oper" = "up" ] && [ -n "$sp" ] && [ "$sp" -gt 0 ] 2>/dev/null; then
+							if [ "$sp" -ge 10000 ]; then
+								sp_str=" 10G"
+							elif [ "$sp" -ge 2500 ]; then
+								sp_str=" 2.5G"
+							elif [ "$sp" -ge 1000 ]; then
+								sp_str=" 1G"
+							else
+								sp_str=" ${sp}M"
+							fi
+						fi
+					fi
+					[ -n "$iface_parts" ] && iface_parts="${iface_parts}, "
+					iface_parts="${iface_parts}${ifn}${sp_str}"
+				done
+				role="${iface_parts:-GDM${gdm_id}}"
+			fi
+
+			first_if=$(echo "$ifaces" | awk '{print $1}')
+			if [ -n "$first_if" ] && [ -f "${ROOT}/sys/class/net/$first_if/address" ]; then
+				mac=$(cat "${ROOT}/sys/class/net/$first_if/address" 2>/dev/null)
+			fi
+		elif [ "$gdm_id" = "3" ] && [ "$WED_ACTIVE" = "true" ]; then
+			enabled="true"
+			role="Wi-Fi WED"
+			ifaces="wed"
+		fi
+
+		eval "GDM_IFACES_${gdm_id}=\"\$ifaces\""
+
+		if [ -n "$mac" ]; then
+			[ -n "$smac_items" ] && smac_items="${smac_items},"
+			smac_items="${smac_items}\"${gdm_id}\":{\"mac\":\"$(json_escape "$mac")\",\"name\":\"$(json_escape "${first_if:-GDM${gdm_id}}")\"}"
+		fi
+
+		[ -n "$items" ] && items="${items},"
+		items="${items}{\"id\":${gdm_id},\"pse_port\":${pse_port},\"enabled\":${enabled},\"label\":\"$(json_escape "$role")\",\"mac\":\"$(json_escape "$mac")\",\"ifaces\":\"$(json_escape "$ifaces")\"}"
+	done
+
+	GDM_META_JSON="[${items}]"
+	SMAC_MAP_JSON="{${smac_items}}"
+}
+
+# Load or build immutable hardware info cache (only on live rootfs, ROOT="").
+load_static_cache() {
+	if [ -z "$ROOT" ] && [ -r "$STATIC_CACHE" ]; then
+		. "$STATIC_CACHE" 2>/dev/null
+		if [ "$C_CACHE_VER" = "3" ] && [ -n "$C_SOC" ] && [ "$C_NPU_LOADED" = "true" ]; then
+			return 0
+		fi
+	fi
+
+	C_SOC=$(airoha_soc)
+	C_BOARD_MODEL=""
+	if [ -f "${ROOT}/proc/device-tree/model" ]; then
+		C_BOARD_MODEL=$(tr -d '\0\r\n' < "${ROOT}/proc/device-tree/model" 2>/dev/null)
+	elif [ -f "${ROOT}/tmp/sysinfo/model" ]; then
+		C_BOARD_MODEL=$(tr -d '\r\n' < "${ROOT}/tmp/sysinfo/model" 2>/dev/null)
+	fi
+
+	local npu_fw="" npu_dt_dir="" d
+	C_NPU_MT7916_RX="false"
+	for d in "${ROOT}"/proc/device-tree/soc/npu@*; do
+		[ -d "$d" ] && { npu_dt_dir="$d"; break; }
+	done
+	if [ -n "$npu_dt_dir" ] && [ -f "$npu_dt_dir/firmware-name" ]; then
+		local fw_rel
+		fw_rel=$(tr '\0' '\n' < "$npu_dt_dir/firmware-name" 2>/dev/null | grep -m1 "rv32")
+		[ -n "$fw_rel" ] && npu_fw="${ROOT}/lib/firmware/$fw_rel"
+	fi
+	[ -n "$npu_dt_dir" ] && [ -e "$npu_dt_dir/airoha,npu-mt7916-rx" ] && C_NPU_MT7916_RX="true"
+	if [ ! -s "$npu_fw" ]; then
+		case "$C_SOC" in
+			an7583) npu_fw="${ROOT}/lib/firmware/airoha/an7583_npu_rv32.bin" ;;
+			*) npu_fw="${ROOT}/lib/firmware/airoha/en7581_npu_rv32.bin" ;;
+		esac
+	fi
+
+	C_NPU_VER="Unknown"
+	if [ -f "$npu_fw" ]; then
+		C_NPU_VER=$(tr -c '[:print:]' '\n' < "$npu_fw" 2>/dev/null | grep -oE '([0-9]+\.[0-9]+\.[0-9]+-)?TLB[0-9.]+[-_a-zA-Z0-9]*' | head -1 | sed 's/[-_]*$//')
+		if [ -z "$C_NPU_VER" ]; then
+			local fw_base fw_sz fw_sha8
+			fw_base=$(basename "$npu_fw")
+			fw_sz=$(wc -c < "$npu_fw" 2>/dev/null | tr -d ' ')
+			fw_sha8=$(sha256sum "$npu_fw" 2>/dev/null | cut -c1-8)
+			if [ -n "$fw_sz" ] && [ "$fw_sz" -gt 0 ] 2>/dev/null; then
+				C_NPU_VER="${fw_base} ($((fw_sz / 1024))K, ${fw_sha8:-?})"
+			else
+				C_NPU_VER="$fw_base"
+			fi
+		fi
+	fi
+
+	C_NPU_LOADED="false"
+	C_NPU_DEVICE=""
+	local npu_driver_path="${ROOT}/sys/bus/platform/drivers/airoha-npu"
+	if [ -d "$npu_driver_path" ]; then
+		C_NPU_DEVICE=$(ls -1 "$npu_driver_path" 2>/dev/null | grep '\.npu$' | head -1)
+		[ -n "$C_NPU_DEVICE" ] && C_NPU_LOADED="true"
+	fi
+
+	C_NPU_CLOCK=0
+	if [ -f "${ROOT}/sys/kernel/debug/clk/npu/clk_rate" ]; then
+		C_NPU_CLOCK=$(as_uint "$(cat "${ROOT}/sys/kernel/debug/clk/npu/clk_rate" 2>/dev/null)")
+	fi
+
+	C_NPU_CORES=$(grep -c "airoha-npu-wdt" "${ROOT}/proc/interrupts" 2>/dev/null || true)
+	C_NPU_CORES=$(as_uint "${C_NPU_CORES:-0}")
+
+	parse_dt_reserved_memory "$C_SOC"
+	C_REGIONS="$DT_NPU_REGIONS"
+	if [ -z "$C_REGIONS" ]; then
+		C_REGIONS="[]"
+		local mem_info
+		mem_info=$(dmesg 2>/dev/null | grep "reserved mem.*npu" | head -4)
+		if [ -n "$mem_info" ]; then
+			C_REGIONS=$(echo "$mem_info" | awk '
+			BEGIN { printf "[" }
+			{
+				if (NR > 1) printf ","
+				match($0, /0x[0-9a-fA-F]+\.\.0x[0-9a-fA-F]+/)
+				range = substr($0, RSTART, RLENGTH)
+				split(range, a, "\\.\\.")
+				match($0, /\([0-9]+ [KMG]i?B\)/)
+				size = substr($0, RSTART+1, RLENGTH-2)
+				match($0, /non-reusable [^ ]+/)
+				name = substr($0, RSTART+13)
+				gsub(/@.*/, "", name)
+				printf "{\"name\":\"%s\",\"start\":\"%s\",\"end\":\"%s\",\"size\":\"%s\"}", name, a[1], a[2], size
+			}
+			END { printf "]" }
+			')
+		elif [ -r "${ROOT}/proc/iomem" ]; then
+			C_REGIONS="[$(grep -i 'npu' "${ROOT}/proc/iomem" 2>/dev/null | head -4 | read_iomem_regions)]"
+		fi
+	fi
+	C_QDMA_REGIONS="$DT_QDMA_REGIONS"
+	C_QDMA_POOL_PROFILE="$DT_QDMA_POOL_PROFILE"
+
+	C_CPU_COUNT=0
+	if [ -r "${ROOT}/proc/cpuinfo" ]; then
+		C_CPU_COUNT=$(grep -c '^processor' "${ROOT}/proc/cpuinfo" 2>/dev/null || true)
+		C_CPU_COUNT=$(as_uint "${C_CPU_COUNT:-0}")
+	fi
+
+	discover_gdms
+	C_HAS_WIFI="$HAS_WIFI"
+	C_WED_ACTIVE="$WED_ACTIVE"
+	C_GDM_META_JSON="$GDM_META_JSON"
+	C_SMAC_MAP_JSON="$SMAC_MAP_JSON"
+	C_SW_PORTS_RAW="$SW_PORTS_RAW"
+	C_GDM_IFACES_1="$GDM_IFACES_1"
+	C_GDM_IFACES_2="$GDM_IFACES_2"
+	C_GDM_IFACES_3="$GDM_IFACES_3"
+	C_GDM_IFACES_4="$GDM_IFACES_4"
+
+	# Discover thermal zone path once per boot
+	C_THERMAL_PATH=""
+	local z ztype
+	for z in "${ROOT}"/sys/class/thermal/thermal_zone*/type; do
+		[ -f "$z" ] || continue
+		ztype=$(tr '[:upper:]' '[:lower:]' < "$z" 2>/dev/null)
+		case "$ztype" in
+			*cpu-die*|*cpu_die*) C_THERMAL_PATH="${z%/type}/temp"; break ;;
+		esac
+	done
+	if [ -z "$C_THERMAL_PATH" ]; then
+		for z in "${ROOT}"/sys/class/thermal/thermal_zone*/type; do
+			[ -f "$z" ] || continue
+			ztype=$(tr '[:upper:]' '[:lower:]' < "$z" 2>/dev/null)
+			case "$ztype" in
+				*cpu*|*soc*|*core*) C_THERMAL_PATH="${z%/type}/temp"; break ;;
+			esac
+		done
+	fi
+	if [ -z "$C_THERMAL_PATH" ] && [ -f "${ROOT}/sys/class/thermal/thermal_zone0/temp" ]; then
+		C_THERMAL_PATH="${ROOT}/sys/class/thermal/thermal_zone0/temp"
+	fi
+
+	# Pre-escape static strings once per boot to avoid per-poll sed/tr subshells
+	C_BOARD_MODEL_E=$(json_escape "$C_BOARD_MODEL")
+	C_NPU_VER_E=$(json_escape "${C_NPU_VER:-Unknown}")
+	C_NPU_DEVICE_E=$(json_escape "${C_NPU_DEVICE:-}")
+	C_QDMA_POOL_PROFILE_E=$(json_escape "$C_QDMA_POOL_PROFILE")
+	to_uint "${C_NPU_CLOCK:-0}"; C_NPU_CLOCK=$_U
+	C_CACHE_VER=3
+
+	if [ -z "$ROOT" ]; then
+		{
+			printf 'C_CACHE_VER=3\n'
+			printf 'C_SOC=%s\n' "$(sh_quote "$C_SOC")"
+			printf 'C_BOARD_MODEL=%s\n' "$(sh_quote "$C_BOARD_MODEL")"
+			printf 'C_BOARD_MODEL_E=%s\n' "$(sh_quote "$C_BOARD_MODEL_E")"
+			printf 'C_NPU_VER=%s\n' "$(sh_quote "$C_NPU_VER")"
+			printf 'C_NPU_VER_E=%s\n' "$(sh_quote "$C_NPU_VER_E")"
+			printf 'C_NPU_MT7916_RX=%s\n' "$(sh_quote "$C_NPU_MT7916_RX")"
+			printf 'C_NPU_LOADED=%s\n' "$(sh_quote "$C_NPU_LOADED")"
+			printf 'C_NPU_DEVICE=%s\n' "$(sh_quote "$C_NPU_DEVICE")"
+			printf 'C_NPU_DEVICE_E=%s\n' "$(sh_quote "$C_NPU_DEVICE_E")"
+			printf 'C_NPU_CLOCK=%s\n' "$(sh_quote "$C_NPU_CLOCK")"
+			printf 'C_NPU_CORES=%s\n' "$(sh_quote "$C_NPU_CORES")"
+			printf 'C_REGIONS=%s\n' "$(sh_quote "$C_REGIONS")"
+			printf 'C_QDMA_REGIONS=%s\n' "$(sh_quote "$C_QDMA_REGIONS")"
+			printf 'C_QDMA_POOL_PROFILE=%s\n' "$(sh_quote "$C_QDMA_POOL_PROFILE")"
+			printf 'C_QDMA_POOL_PROFILE_E=%s\n' "$(sh_quote "$C_QDMA_POOL_PROFILE_E")"
+			printf 'C_CPU_COUNT=%s\n' "$(sh_quote "$C_CPU_COUNT")"
+			printf 'C_THERMAL_PATH=%s\n' "$(sh_quote "$C_THERMAL_PATH")"
+			printf 'C_HAS_WIFI=%s\n' "$(sh_quote "$C_HAS_WIFI")"
+			printf 'C_WED_ACTIVE=%s\n' "$(sh_quote "$C_WED_ACTIVE")"
+			printf 'C_GDM_META_JSON=%s\n' "$(sh_quote "$C_GDM_META_JSON")"
+			printf 'C_SMAC_MAP_JSON=%s\n' "$(sh_quote "$C_SMAC_MAP_JSON")"
+			printf 'C_SW_PORTS_RAW=%s\n' "$(sh_quote "$C_SW_PORTS_RAW")"
+			printf 'C_GDM_IFACES_1=%s\n' "$(sh_quote "$C_GDM_IFACES_1")"
+			printf 'C_GDM_IFACES_2=%s\n' "$(sh_quote "$C_GDM_IFACES_2")"
+			printf 'C_GDM_IFACES_3=%s\n' "$(sh_quote "$C_GDM_IFACES_3")"
+			printf 'C_GDM_IFACES_4=%s\n' "$(sh_quote "$C_GDM_IFACES_4")"
+		} > "${STATIC_CACHE}.tmp" 2>/dev/null && mv -f "${STATIC_CACHE}.tmp" "$STATIC_CACHE" 2>/dev/null || true
+	fi
+}
+
+get_status() {
+	# Sample live CPU frequency first (0 forks) before any helper spawns can
+	# cause ondemand to transiently ramp up.
+	local cpufreq_path="${ROOT}/sys/devices/system/cpu/cpufreq/policy0"
+	local cpu_cur_freq=0 cpu_hw_freq=0 cpu_governor="unknown" cpu_avail_governors=""
+	local cpu_min_freq=0 cpu_max_freq=0 cpu_avail_freqs="" boost_v="" boost_f=""
+
+	if [ -d "$cpufreq_path" ]; then
+		[ -r "$cpufreq_path/scaling_cur_freq" ] && read -r cpu_cur_freq < "$cpufreq_path/scaling_cur_freq" 2>/dev/null
+		[ -r "$cpufreq_path/cpuinfo_cur_freq" ] && read -r cpu_hw_freq < "$cpufreq_path/cpuinfo_cur_freq" 2>/dev/null
+		[ -r "$cpufreq_path/scaling_governor" ] && read -r cpu_governor < "$cpufreq_path/scaling_governor" 2>/dev/null
+		[ -r "$cpufreq_path/scaling_available_governors" ] && read -r cpu_avail_governors < "$cpufreq_path/scaling_available_governors" 2>/dev/null
+		[ -r "$cpufreq_path/scaling_min_freq" ] && read -r cpu_min_freq < "$cpufreq_path/scaling_min_freq" 2>/dev/null
+		[ -r "$cpufreq_path/scaling_max_freq" ] && read -r cpu_max_freq < "$cpufreq_path/scaling_max_freq" 2>/dev/null
+		[ -r "$cpufreq_path/scaling_available_frequencies" ] && read -r cpu_avail_freqs < "$cpufreq_path/scaling_available_frequencies" 2>/dev/null
+		if [ -r "${ROOT}/sys/devices/system/cpu/cpufreq/boost" ]; then
+			read -r boost_v < "${ROOT}/sys/devices/system/cpu/cpufreq/boost" 2>/dev/null || boost_v=""
+			if [ "$boost_v" = "1" ] && [ -r "$cpufreq_path/scaling_boost_frequencies" ]; then
+				read -r boost_f < "$cpufreq_path/scaling_boost_frequencies" 2>/dev/null || boost_f=""
+				[ -n "$boost_f" ] && cpu_avail_freqs="${cpu_avail_freqs} ${boost_f}"
+			fi
+		fi
+		to_uint "$cpu_cur_freq"; cpu_cur_freq=$_U
+		to_uint "$cpu_hw_freq"; cpu_hw_freq=$_U
+		to_uint "$cpu_min_freq"; cpu_min_freq=$_U
+		to_uint "$cpu_max_freq"; cpu_max_freq=$_U
+	fi
+
+	load_static_cache
+	local soc="$C_SOC"
+	local skip_ppe=0
+	case "${1:-}" in
+		*skip_ppe_counts*true*) skip_ppe=1 ;;
+	esac
+
+	# Skip redundant 8K PPE table walk when caller fetches getPpeEntries in parallel;
+	# standalone callers still get accurate counts in 1 kernel pass (not 2).
+	local offload_bound=0 offload_total=0
+	if [ "$skip_ppe" -eq 0 ] && [ -r "${ROOT}/sys/kernel/debug/ppe/entries" ]; then
+		local ppe_cnts
+		ppe_cnts=$(awk '/^[0-9a-fA-F]+ / { t++; if ($2 == "BND") b++ } END { printf "%d %d\n", b+0, t+0 }' "${ROOT}/sys/kernel/debug/ppe/entries" 2>/dev/null)
+		set -- $ppe_cnts
+		to_uint "${1:-0}"; offload_bound=$_U
+		to_uint "${2:-0}"; offload_total=$_U
+	fi
+
+	# Optional intra-BSS Wi-Fi PPE offload telemetry (0 forks via shell read)
+	local intra_json="null"
+	if [ -r "${ROOT}/sys/kernel/debug/ppe/intra_flows" ]; then
+		local ib_en="false" ib_v="" ib_inst=0 ib_udp=0 ib_lim=0 ib_err=0 ib_line ib_tok
+		if [ -r "${ROOT}/sys/module/mt7915e/parameters/npu_intra_bss_offload" ]; then
+			read -r ib_v < "${ROOT}/sys/module/mt7915e/parameters/npu_intra_bss_offload" 2>/dev/null || ib_v=""
+			[ "$ib_v" = "Y" ] || [ "$ib_v" = "1" ] && ib_en="true"
+		fi
+		while IFS= read -r ib_line; do
+			for ib_tok in $ib_line; do
+				case "$ib_tok" in
+					installed=*) to_uint "${ib_tok#installed=}"; ib_inst=$_U ;;
+					udp_count=*) to_uint "${ib_tok#udp_count=}"; ib_udp=$_U ;;
+					udp_limit=*) to_uint "${ib_tok#udp_limit=}"; ib_lim=$_U ;;
+					hw_errors=*) to_uint "${ib_tok#hw_errors=}"; ib_err=$_U ;;
+				esac
+			done
+		done < "${ROOT}/sys/kernel/debug/ppe/intra_flows"
+		intra_json="{\"enabled\":${ib_en},\"installed\":${ib_inst},\"udp_count\":${ib_udp},\"udp_limit\":${ib_lim},\"hw_errors\":${ib_err}}"
+	fi
+
+	# === CPU Temperature (0 forks via cached thermal path) ===
+	local cpu_temp=0 temp_raw=0
+	if [ -n "$C_THERMAL_PATH" ] && [ -r "$C_THERMAL_PATH" ]; then
+		read -r temp_raw < "$C_THERMAL_PATH" 2>/dev/null || temp_raw=0
+		to_uint "$temp_raw"; temp_raw=$_U
+		[ "$temp_raw" -gt 0 ] && cpu_temp=$((temp_raw / 1000))
+	fi
+
+	# Read the actual PLL frequency from hardware when direct-PLL OC is possible
+	# (performance governor or kernel reported <unknown>/0); otherwise derive MHz
+	# from sysfs with 0 forks and no dynamic-scaling race.
+	local pll_freq=0
+	if [ "$cpu_hw_freq" -gt 0 ] && [ "$cpu_governor" != "performance" ]; then
+		pll_freq=$((cpu_hw_freq / 1000))
+	else
+		pll_freq=$(read_armpll_mhz "$soc")
+		to_uint "$pll_freq"; pll_freq=$_U
+	fi
+
+	printf '{"board_model":"%s","has_wifi":%s,"wed_active":%s,"npu_mt7916_rx":%s,"npu_version":"%s","npu_loaded":%s,"npu_device":"%s","npu_clock":%d,"npu_cores":%d,"offload_bound":%d,"offload_total":%d,"memory_regions":%s,"qdma_regions":%s,"qdma_pool_profile":"%s","intra_bss":%s,"smac_map":%s,"cpu_cur_freq":%d,"cpu_hw_freq":%d,"cpu_governor":"%s","cpu_avail_governors":"%s","cpu_min_freq":%d,"cpu_max_freq":%d,"cpu_avail_freqs":"%s","cpu_count":%d,"pll_freq_mhz":%d,"soc":"%s","oc_min_mhz":%d,"oc_max_mhz":%d,"cpu_temp":%d}' \
+		"$C_BOARD_MODEL_E" "${C_HAS_WIFI:-false}" "$C_WED_ACTIVE" "$C_NPU_MT7916_RX" \
+		"$C_NPU_VER_E" "$C_NPU_LOADED" "$C_NPU_DEVICE_E" "$C_NPU_CLOCK" "$C_NPU_CORES" "$offload_bound" "$offload_total" "$C_REGIONS" \
+		"$C_QDMA_REGIONS" "$C_QDMA_POOL_PROFILE_E" "$intra_json" "$C_SMAC_MAP_JSON" \
+		"$cpu_cur_freq" "$cpu_hw_freq" "${cpu_governor:-unknown}" "$cpu_avail_governors" "$cpu_min_freq" "$cpu_max_freq" "$cpu_avail_freqs" "$C_CPU_COUNT" "$pll_freq" "${soc:-unknown}" \
+		"$AIROHA_OC_MIN_MHZ" "$AIROHA_OC_MAX_MHZ" "$cpu_temp"
+}
+
+get_ppe_entries() {
+	local entries_file="${ROOT}/sys/kernel/debug/ppe/entries"
+
+	if [ ! -f "$entries_file" ]; then
+		echo '{"entries":[],"total_count":0,"bound_count":0,"v6_neigh":{},"clients_meta":{}}'
+		return
+	fi
+
+	# Single-pass neighbor + bridge FDB + DHCP lease discovery, strictly
+	# excluding the WAN interface (and its underlying physical netdev + non-LAN
+	# VLAN subinterfaces) so upstream gateways never leak into LAN data.
+	local wan_if="" wan_phys="" br_ports_tmp="" neigh_tmp="" v6_neigh="{}" clients_meta="{}" b_if
+	if [ -z "$ROOT" ]; then
+		[ -r /proc/net/route ] && wan_if=$(awk '$2 == "00000000" && $1 != "lo" && $1 != "br-lan" { print $1; exit }' /proc/net/route 2>/dev/null)
+		[ -z "$wan_if" ] && command -v uci > /dev/null 2>&1 && wan_if=$(uci -q get network.wan.device 2>/dev/null)
+		[ "$wan_if" = "br-lan" ] && wan_if=""
+		resolve_wan_phys "$wan_if"
+		wan_phys="$WAN_PHYS_IFACE"
+		for b_if in /sys/class/net/br-lan/brif/*; do
+			[ -e "$b_if" ] || continue
+			br_ports_tmp="${br_ports_tmp}${b_if##*/}
+"
+		done
+		command -v ip > /dev/null 2>&1 && neigh_tmp=$(ip neigh show 2>/dev/null)
+	elif command -v ip > /dev/null 2>&1; then
+		neigh_tmp=$(ip -6 neigh show 2>/dev/null)
+	fi
+
+	# Build IPv6 neighbor map (<ipv6> -> <mac>) for smac_id=15 & IPv6 client resolution.
+	if [ -n "$neigh_tmp" ]; then
+		v6_neigh=$(printf '%s\n' "$neigh_tmp" | awk -v wan_if="$wan_if" -v wan_phys="$wan_phys" -v br_ports="$br_ports_tmp" '
+		function is_wan_dev(d) {
+			if (d == "") return 0
+			if (wan_if != "" && d == wan_if) return 1
+			if (wan_phys != "" && d == wan_phys) return 1
+			if (wan_phys != "" && index(d, wan_phys ".") == 1 && !(d in brp)) return 1
+			return 0
+		}
+		BEGIN {
+			n = split(br_ports, bl, "\n")
+			for (i = 1; i <= n; i++) if (bl[i] != "") brp[bl[i]] = 1
+			printf "{"; first = 1
+		}
+		{
+			ip = $1; mac = ""; dev = ""; st = $NF
+			if (st == "FAILED" || st == "INCOMPLETE") next
+			for (i = 2; i < NF; i++) {
+				if ($i == "lladdr") mac = tolower($(i+1))
+				else if ($i == "dev") dev = $(i+1)
+			}
+			if (is_wan_dev(dev)) next
+			if (ip ~ /:/ && mac ~ /^([0-9a-f]{2}:){5}[0-9a-f]{2}$/ && !(ip in seen)) {
+				seen[ip] = 1
+				if (!first) printf ","
+				first = 0
+				printf "\"%s\":\"%s\"", ip, mac
+			}
+		}
+		END { printf "}" }
+		' 2>/dev/null)
+		[ -z "$v6_neigh" ] && v6_neigh="{}"
+	fi
+
+	# Collect local LAN client metadata (hostname, IPv4, IPv6, bridge port, link speed, online).
+	if [ -z "$ROOT" ]; then
+		local leases_tmp="" fdb_tmp="" speeds_tmp="" p_if p_sp
+		[ -r /tmp/dhcp.leases ] && leases_tmp=$(cat /tmp/dhcp.leases 2>/dev/null)
+		command -v bridge > /dev/null 2>&1 && fdb_tmp=$(bridge fdb show br-lan 2>/dev/null)
+		for p_if in /sys/class/net/*/speed; do
+			[ -r "$p_if" ] || continue
+			read -r p_sp < "$p_if" 2>/dev/null || continue
+			case "$p_sp" in
+				''|*[!0-9]*) continue ;;
+			esac
+			if [ "$p_sp" -gt 0 ] 2>/dev/null; then
+				p_if=${p_if#/sys/class/net/}
+				p_if=${p_if%/speed}
+				speeds_tmp="${speeds_tmp}${p_if} ${p_sp}
+"
+			fi
+		done
+		clients_meta=$(awk -v wan_if="$wan_if" -v wan_phys="$wan_phys" -v br_ports="$br_ports_tmp" -v leases="$leases_tmp" -v neigh="$neigh_tmp" -v fdb="$fdb_tmp" -v speeds="$speeds_tmp" '
+		function esc(s) { gsub(/\\/, "\\\\", s); gsub(/"/, "\\\"", s); return s }
+		function is_wan_dev(d) {
+			if (d == "") return 0
+			if (wan_if != "" && d == wan_if) return 1
+			if (wan_phys != "" && d == wan_phys) return 1
+			if (wan_phys != "" && index(d, wan_phys ".") == 1 && !(d in brp)) return 1
+			return 0
+		}
+		BEGIN {
+			n = split(br_ports, bl, "\n")
+			for (i = 1; i <= n; i++) if (bl[i] != "") brp[bl[i]] = 1
+			n = split(speeds, sl, "\n")
+			for (i = 1; i <= n; i++) { if (split(sl[i], a, " ") == 2) spd[a[1]] = a[2] + 0 }
+			n = split(leases, ll, "\n")
+			for (i = 1; i <= n; i++) {
+				if (split(ll[i], a, " ") >= 4) {
+					mac = tolower(a[2])
+					if (mac ~ /^([0-9a-f]{2}:){5}[0-9a-f]{2}$/) {
+						seen[mac] = 1; ip4[mac] = a[3]; if (a[4] != "" && a[4] != "*") host[mac] = a[4]
+					}
+				}
+			}
+			n = split(neigh, nl, "\n")
+			for (i = 1; i <= n; i++) {
+				nf = split(nl[i], a, " ")
+				ip = a[1]; mac = ""; dev = ""; st = a[nf]
+				if (st == "FAILED" || st == "INCOMPLETE") continue
+				for (j = 2; j < nf; j++) {
+					if (a[j] == "lladdr") mac = tolower(a[j+1])
+					else if (a[j] == "dev") dev = a[j+1]
+				}
+				if (is_wan_dev(dev)) { if (mac != "") wan_mac[mac] = 1; continue }
+				if (mac ~ /^([0-9a-f]{2}:){5}[0-9a-f]{2}$/) {
+					seen[mac] = 1
+					if (!(mac in ip4) && ip ~ /^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$/) ip4[mac] = ip
+					if (ip ~ /:/ && (!(mac in ip6) || (ip6[mac] ~ /^fe80:/ && ip !~ /^fe80:/))) ip6[mac] = ip
+					if (st == "REACHABLE" || st == "DELAY" || st == "PROBE") online[mac] = 1
+					if (dev != "" && dev != "br-lan" && !(mac in port)) port[mac] = dev
+				}
+			}
+			n = split(fdb, fl, "\n")
+			for (i = 1; i <= n; i++) {
+				if (fl[i] ~ /permanent/) continue
+				nf = split(fl[i], a, " ")
+				mac = tolower(a[1]); dev = ""
+				if (mac !~ /^([0-9a-f]{2}:){5}[0-9a-f]{2}$/) continue
+				for (j = 2; j < nf; j++) { if (a[j] == "dev") { dev = a[j+1]; break } }
+				if (is_wan_dev(dev)) continue
+				if (dev != "" && dev != "br-lan") { seen[mac] = 1; port[mac] = dev; online[mac] = 1 }
+			}
+			printf "{"
+			first = 1
+			for (mac in seen) {
+				if (mac in wan_mac) continue
+				if (!(mac in ip4) && !(mac in port) && !(mac in online)) continue
+				if (!first) printf ","
+				first = 0
+				p = (mac in port) ? port[mac] : ""
+				printf "\"%s\":{\"name\":\"%s\",\"ip\":\"%s\",\"ip6\":\"%s\",\"port\":\"%s\",\"speed\":%d,\"online\":%s}",
+					mac, esc(host[mac]), esc(ip4[mac]), esc(ip6[mac]), esc(p), (p in spd) ? spd[p] : 0, (mac in online) ? "true" : "false"
+			}
+			printf "}"
+		}')
+		[ -z "$clients_meta" ] && clients_meta="{}"
+	fi
+
+	# Prioritize BND flows ahead of UNB entries and extract IPv6 smac_id,
+	# PPPoE SID, and hardware packet/byte stats.
+	awk -v neigh="$v6_neigh" -v cmeta="$clients_meta" '
+	/^[0-9a-fA-F]+ / {
+		total++
+		index_val = $1
+		state = $2
+		if (state == "BND") bound++
+		if (state != "BND" && unb_n >= 200) next
+		if (state == "BND" && bnd_n >= 300) next
+
+		type = ""
+		subtype = ""
+		if ($3 == "IPv4" || $3 == "IPv6") {
+			type = $3
+			subtype = $4
+		} else if ($3 == "L2B" || $4 == "L2B") {
+			type = "L2B"
+			subtype = ""
+		} else {
+			type = $3
+			# DS-LITE, 6RD and UNKNOWN have no subtype; the next field is
+			# already orig=/new=/eth= and must not leak into the type.
+			if ($4 ~ /^(orig|new|eth)=/)
+				subtype = ""
+			else
+				subtype = $4
+		}
+
+		orig = ""; new_flow = ""; eth = ""; smac_id = -1; pppoe_sid = 0; pkts = 0; bytes = 0
+		if (match($0, /orig=[^ ]+/)) orig = substr($0, RSTART+5, RLENGTH-5)
+		if (match($0, /new=[^ ]+/)) new_flow = substr($0, RSTART+4, RLENGTH-4)
+		if (match($0, /eth=[^ ]+/)) eth = substr($0, RSTART+4, RLENGTH-4)
+		if (match($0, /smac_id=[0-9]+/)) smac_id = substr($0, RSTART+8, RLENGTH-8) + 0
+		if (match($0, /pppoe_sid=[0-9]+/)) pppoe_sid = substr($0, RSTART+10, RLENGTH-10) + 0
+		if (match($0, /packets=[0-9]+/)) pkts = substr($0, RSTART+8, RLENGTH-8) + 0
+		if (match($0, /bytes=[0-9]+/)) bytes = substr($0, RSTART+6, RLENGTH-6) + 0
+
+		type_str = (subtype != "") ? (type " " subtype) : type
+		row = sprintf("{\"index\":\"%s\",\"state\":\"%s\",\"type\":\"%s\",\"orig\":\"%s\",\"new_flow\":\"%s\",\"eth\":\"%s\",\"smac_id\":%d,\"pppoe_sid\":%d,\"packets\":%.0f,\"bytes\":%.0f}",
+			index_val, state, type_str, orig, new_flow, eth, smac_id, pppoe_sid, pkts, bytes)
+		if (state == "BND") {
+			bnd[++bnd_n] = row
+		} else {
+			unb[++unb_n] = row
+		}
+	}
+	END {
+		printf "{\"total_count\":%d,\"bound_count\":%d,\"v6_neigh\":%s,\"clients_meta\":%s,\"entries\":[", total+0, bound+0, neigh, cmeta
+		emitted = 0
+		for (i = 1; i <= bnd_n && emitted < 300; i++) {
+			if (emitted > 0) printf ","
+			printf "%s", bnd[i]
+			emitted++
+		}
+		for (i = 1; i <= unb_n && emitted < 300; i++) {
+			if (emitted > 0) printf ","
+			printf "%s", unb[i]
+			emitted++
+		}
+		printf "]}"
+	}
+	' "$entries_file" 2>/dev/null || echo '{"entries":[],"total_count":0,"bound_count":0,"v6_neigh":{}}'
+}
+
+set_governor() {
+	local governor avail
+	governor=$(echo "$1" | jsonfilter -e "@.governor" 2>/dev/null | head -1)
+
+	if [ -z "$governor" ]; then
+		echo '{"error":"missing governor parameter"}'
+		return
+	fi
+	case "$governor" in
+		*[!A-Za-z0-9_-]*)
+			echo '{"error":"invalid governor parameter"}'
+			return
+			;;
+	esac
+
+	# Validate governor is available
+	avail=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_available_governors 2>/dev/null)
+	if ! echo "$avail" | grep -qw "$governor"; then
+		printf '{"error":"invalid governor: %s"}' "$(json_escape "$governor")"
+		return
+	fi
+
+	if ! echo "$governor" > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor 2>/dev/null; then
+		echo '{"error":"failed to set governor"}'
+		return
+	fi
+
+	local warning=""
+	uci_persist_cpufreq governor0 "$governor" || \
+		warning=',"warning":"governor applied but not saved; it will not survive a reboot"'
+	printf '{"result":"ok","governor":"%s"%s}' "$(json_escape "$governor")" "$warning"
+}
+
+# Every frequency the policy will currently accept in scaling_max_freq.
+# Boost steps live in their own file and are absent from
+# scaling_available_frequencies, so a board whose max sits on one - AN7583
+# with the 1500-1600 MHz steps, for instance - otherwise reports a current
+# value that is in no list, which leaves the picker with nothing to select
+# and makes the value impossible to set again. They only count while the
+# boost knob is on; with it off the kernel refuses them.
+cpufreq_selectable() {
+	local path=/sys/devices/system/cpu/cpufreq/policy0
+	local freqs
+
+	freqs=$(cat "$path/scaling_available_frequencies" 2>/dev/null)
+	if [ "$(cat /sys/devices/system/cpu/cpufreq/boost 2>/dev/null)" = "1" ]; then
+		freqs="$freqs $(cat "$path/scaling_boost_frequencies" 2>/dev/null)"
+	fi
+
+	echo "$freqs"
+}
+
+set_max_freq() {
+	local freq avail minfreq
+
+	freq=$(echo "$1" | jsonfilter -e "@.freq" 2>/dev/null | head -1)
+	case "$freq" in
+		''|*[!0-9]*)
+			echo '{"error":"missing or invalid freq parameter"}'
+			return
+			;;
+	esac
+
+	# Validate freq is in the list the kernel currently accepts.
+	avail=$(cpufreq_selectable)
+	if ! echo "$avail" | grep -qw "$freq"; then
+		printf '{"error":"invalid frequency: %s"}' "$freq"
+		return
+	fi
+
+	minfreq=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 2>/dev/null)
+	if [ -n "$minfreq" ] && [ "$freq" -lt "$minfreq" ] 2>/dev/null; then
+		printf '{"error":"max frequency %s is below the current minimum %s"}' "$freq" "$minfreq"
+		return
+	fi
+
+	if ! echo "$freq" > /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 2>/dev/null; then
+		echo '{"error":"failed to set max frequency"}'
+		return
+	fi
+
+	local warning=""
+	uci_persist_cpufreq maxfreq0 "$freq" || \
+		warning=',"warning":"max frequency applied but not saved; it will not survive a reboot"'
+	printf '{"result":"ok","freq":%d%s}' "$freq" "$warning"
+}
+
+set_min_freq() {
+	local freq avail maxfreq
+
+	freq=$(echo "$1" | jsonfilter -e "@.freq" 2>/dev/null | head -1)
+	case "$freq" in
+		''|*[!0-9]*)
+			echo '{"error":"missing or invalid freq parameter"}'
+			return
+			;;
+	esac
+
+	avail=$(cpufreq_selectable)
+	if ! echo "$avail" | grep -qw "$freq"; then
+		printf '{"error":"invalid frequency: %s"}' "$freq"
+		return
+	fi
+
+	maxfreq=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq 2>/dev/null)
+	if [ -n "$maxfreq" ] && [ "$freq" -gt "$maxfreq" ] 2>/dev/null; then
+		printf '{"error":"min frequency %s is above the current maximum %s"}' "$freq" "$maxfreq"
+		return
+	fi
+
+	if ! echo "$freq" > /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 2>/dev/null; then
+		echo '{"error":"failed to set min frequency"}'
+		return
+	fi
+
+	local warning=""
+	uci_persist_cpufreq minfreq0 "$freq" || \
+		warning=',"warning":"min frequency applied but not saved; it will not survive a reboot"'
+	printf '{"result":"ok","freq":%d%s}' "$freq" "$warning"
+}
+
+restore_governor() {
+	[ -n "$1" ] && echo "$1" > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor 2>/dev/null
+	return 0
+}
+
+set_overclock() {
+	local target_mhz soc posdiv pcw_int actual prev_gov
+
+	target_mhz=$(echo "$1" | jsonfilter -e "@.freq_mhz" 2>/dev/null | head -1)
+
+	case "$target_mhz" in
+		''|*[!0-9]*)
+			echo '{"error":"missing or invalid freq_mhz parameter"}'
+			return
+			;;
+	esac
+
+	# There is no voltage control on this hardware - the AVS path in BL31 is
+	# compiled out - so everything above stock runs at stock voltage.
+	if [ "$target_mhz" -lt "$AIROHA_OC_MIN_MHZ" ] || [ "$target_mhz" -gt "$AIROHA_OC_MAX_MHZ" ]; then
+		printf '{"error":"frequency must be %d-%d MHz"}' "$AIROHA_OC_MIN_MHZ" "$AIROHA_OC_MAX_MHZ"
+		return
+	fi
+
+	if ! command -v devmem > /dev/null 2>&1; then
+		echo '{"error":"devmem not available"}'
+		return
+	fi
+
+	soc=$(airoha_soc)
+	if ! soc_pll_regs "$soc"; then
+		printf '{"error":"unsupported SoC: %s"}' "$soc"
+		return
+	fi
+
+	if ! pll_snapshot; then
+		echo '{"error":"cannot read the PLL registers; refusing to write anything"}'
+		return
+	fi
+
+	# Same split as cpu_freq_config_posdiv[] in ATF.
+	if [ "$target_mhz" -lt 1000 ]; then
+		posdiv=1
+		pcw_int=$((target_mhz / 25))
+	else
+		posdiv=0
+		pcw_int=$((target_mhz / 50))
+	fi
+
+	# Lock the governor to performance. Any set_performance_state - a governor
+	# change, or thermal throttling at the 95C trip - makes BL31 reprogram the
+	# PLL back to one of its own table entries and silently undo this.
+	prev_gov=$(cat /sys/devices/system/cpu/cpufreq/policy0/scaling_governor 2>/dev/null)
+	if ! echo performance > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor 2>/dev/null; then
+		echo '{"error":"failed to lock the governor to performance"}'
+		return
+	fi
+
+	# From here on the order follows en7523_armpll_set().
+	if ! clk_src_switch $CLK_SRC_PLL2; then
+		pll_restore
+		restore_governor "$prev_gov"
+		echo '{"error":"failed to switch cpu clock to pll2 (registers and governor restored)"}'
+		return
+	fi
+
+	if ! pll_write_protect off; then
+		pll_restore
+		restore_governor "$prev_gov"
+		echo '{"error":"failed to unlock the PLL registers (registers and governor restored)"}'
+		return
+	fi
+
+	if ! configure_armpll "$soc" "$pcw_int" "$posdiv"; then
+		pll_restore
+		restore_governor "$prev_gov"
+		echo '{"error":"failed to program the PLL (registers and governor restored)"}'
+		return
+	fi
+
+	# ATF waits 0.5 us before switching back.
+	sleep 0.02 2>/dev/null || sleep 1
+
+	if ! clk_src_switch $CLK_SRC_ARMPLL; then
+		pll_restore
+		restore_governor "$prev_gov"
+		echo '{"error":"failed to switch cpu clock back to armpll (registers and governor restored)"}'
+		return
+	fi
+
+	# Gating PLL2 off is cosmetic once the mux has left it; a failure here does
+	# not affect the running frequency, so it is not worth undoing a good write.
+	clk_src_gate_off $CLK_SRC_PLL2 || true
+
+	# Re-locking the protect register must not undo a frequency that already
+	# took effect: report it, leave the clock alone.
+	local warn=""
+	if ! pll_write_protect on; then
+		warn=',"warning":"frequency applied but the PLL write protection is still off"'
+	fi
+
+	# Verify against the registers rather than trusting the writes.
+	actual=$(read_armpll_mhz "$soc")
+	if [ "${actual:-0}" -eq 0 ]; then
+		pll_restore
+		restore_governor "$prev_gov"
+		echo '{"error":"could not read back the new frequency; registers and governor restored"}'
+		return
+	fi
+
+	printf '{"result":"ok","soc":"%s","target_mhz":%d,"actual_mhz":%d,"pcw":%d,"posdiv":%d%s}' \
+		"$soc" "$target_mhz" "$actual" "$pcw_int" "$posdiv" "$warn"
+}
+
+# Restore stock cpufreq governor and hardware min/max bounds, exiting any
+# direct-PLL overclock and clearing saved /etc/config/cpufreq overrides.
+reset_cpufreq() {
+	local path=/sys/devices/system/cpu/cpufreq/policy0
+	local avail_govs avail_freqs def_gov="" minf=0 maxf=0 f hw_cur=""
+
+	if [ ! -d "$path" ]; then
+		echo '{"error":"cpufreq interface not available"}'
+		return
+	fi
+
+	avail_govs=$(cat "$path/scaling_available_governors" 2>/dev/null)
+	for g in ondemand schedutil conservative performance; do
+		case " $avail_govs " in
+			*" $g "*) def_gov="$g"; break ;;
+		esac
+	done
+	[ -n "$def_gov" ] || def_gov=$(echo "$avail_govs" | awk '{print $1}')
+
+	avail_freqs=$(cpufreq_selectable)
+	[ -r "$path/cpuinfo_min_freq" ] && read -r minf < "$path/cpuinfo_min_freq" 2>/dev/null
+	[ -r "$path/cpuinfo_max_freq" ] && read -r maxf < "$path/cpuinfo_max_freq" 2>/dev/null
+	to_uint "$minf"; minf=$_U
+	to_uint "$maxf"; maxf=$_U
+	# Ensure maxf is selectable (e.g. when boost is off on AN7583)
+	if [ -n "$avail_freqs" ]; then
+		local lo=0 hi=0
+		for f in $avail_freqs; do
+			to_uint "$f"; f=$_U
+			[ "$f" -gt 0 ] || continue
+			[ "$lo" -eq 0 ] || [ "$f" -lt "$lo" ] && lo="$f"
+			[ "$f" -gt "$hi" ] && hi="$f"
+		done
+		[ "$lo" -gt 0 ] && [ "$minf" -lt "$lo" ] && minf="$lo"
+		[ "$hi" -gt 0 ] && { [ "$maxf" -eq 0 ] || [ "$maxf" -gt "$hi" ]; } && maxf="$hi"
+	fi
+
+	# Wide bounds first (max before min) to avoid transient min > max rejection
+	[ "$maxf" -gt 0 ] && echo "$maxf" > "$path/scaling_max_freq" 2>/dev/null
+	[ "$minf" -gt 0 ] && echo "$minf" > "$path/scaling_min_freq" 2>/dev/null
+
+	# Switching governor makes BL31 reprogram ARMPLL back to the stock OPP table.
+	# If direct-PLL OC left cpuinfo_cur_freq unreadable and we were already on
+	# def_gov, briefly nudge via powersave so BL31 executes set_performance_state.
+	[ -n "$def_gov" ] && echo "$def_gov" > "$path/scaling_governor" 2>/dev/null
+	[ -r "$path/cpuinfo_cur_freq" ] && read -r hw_cur < "$path/cpuinfo_cur_freq" 2>/dev/null || hw_cur=""
+	to_uint "$hw_cur"
+	if [ "$_U" -eq 0 ] && [ -n "$def_gov" ]; then
+		case " $avail_govs " in
+			*" powersave "*)
+				echo powersave > "$path/scaling_governor" 2>/dev/null
+				echo "$def_gov" > "$path/scaling_governor" 2>/dev/null
+				;;
+		esac
+	fi
+
+	if command -v uci > /dev/null 2>&1 && [ -f /etc/config/cpufreq ]; then
+		uci -q delete cpufreq.cpufreq 2>/dev/null || true
+		uci -q commit cpufreq 2>/dev/null || true
+	fi
+
+	printf '{"result":"ok","governor":"%s","min_freq":%d,"max_freq":%d}' \
+		"$(json_escape "${def_gov:-unknown}")" "$minf" "$maxf"
+}
+
+# devmem prints "0x....." on success and nothing on failure. Feeding an
+# empty result into $(( )) is a hard syntax error in ash: the variable stays
+# unset and then serialises into malformed JSON ("iq":,...) which kills the
+# whole card in the browser. Route every register read through here so a
+# dead /dev/mem degrades to 0 instead of taking the page down.
+devmem_dec() {
+	local v
+	v=$(devmem "$1" 2>/dev/null) || { echo 0; return; }
+	v=${v#0x}
+	v=${v#0X}
+	case "$v" in
+	''|*[!0-9a-fA-F]*) echo 0 ;;
+	*) echo $((0x$v)) ;;
+	esac
+}
+
+# Read a 32-bit MMIO register into _DV with 1 fork (devmem itself; no outer subshell).
+devmem_v() {
+	local v
+	v=$(devmem "$1" 2>/dev/null) || { _DV=0; return; }
+	v=${v#0x}
+	v=${v#0X}
+	case "$v" in
+	''|*[!0-9a-fA-F]*) _DV=0 ;;
+	*) _DV=$((0x$v)) ;;
+	esac
+}
+
+# Read GDM counters into GDM_JSON without subshell or printf forks.
+# When skip_regs=1 (WED GDM3 whose FE regs are always 0, or down 0-byte GDM2),
+# skips all 8 devmem reads.
+read_gdm_counters_v() {
+	local base="$1" rx_b="${2:-0}" tx_b="${3:-0}" skip_regs="${4:-0}"
+	if [ "$skip_regs" -eq 1 ]; then
+		GDM_JSON="{\"tx\":0,\"tx_drop\":0,\"rx\":0,\"rx_drop\":0,\"tx_bytes\":${tx_b},\"rx_bytes\":${rx_b}}"
+		return
+	fi
+	local tx txd rx rxd=0
+	devmem_v $((base + 0x104)); tx=$_DV
+	devmem_v $((base + 0x118)); txd=$_DV
+	devmem_v $((base + 0x148)); rx=$_DV
+	devmem_v $((base + 0x14c)); rxd=$((rxd + _DV))
+	devmem_v $((base + 0x150)); rxd=$((rxd + _DV))
+	devmem_v $((base + 0x154)); rxd=$((rxd + _DV))
+	devmem_v $((base + 0x158)); rxd=$((rxd + _DV))
+	devmem_v $((base + 0x168)); rxd=$((rxd + _DV))
+	GDM_JSON="{\"tx\":${tx},\"tx_drop\":${txd},\"rx\":${rx},\"rx_drop\":${rxd},\"tx_bytes\":${tx_b},\"rx_bytes\":${rx_b}}"
+}
+
+sum_ifaces_bytes() {
+	SUM_RX_B=0
+	SUM_TX_B=0
+	local ifn
+	for ifn in $1; do
+		[ -d "${ROOT}/sys/class/net/$ifn/statistics" ] || continue
+		read_netdev_bytes "$ifn"
+		SUM_RX_B=$((SUM_RX_B + NET_RX_B))
+		SUM_TX_B=$((SUM_TX_B + NET_TX_B))
+	done
+}
+
+get_frame_engine() {
+	load_static_cache
+	local soc="$C_SOC"
+	case "$soc" in
+		en7581|an7583) ;;
+		*)
+			printf '{"unsupported":true,"soc":"%s"}' "$(json_escape "$soc")"
+			return
+			;;
+	esac
+
+	if ! command -v devmem > /dev/null 2>&1; then
+		echo '{"error":"devmem not available"}'
+		return
+	fi
+
+	SW_PORTS_RAW="$C_SW_PORTS_RAW"
+	GDM_IFACES_1="$C_GDM_IFACES_1"
+	GDM_IFACES_2="$C_GDM_IFACES_2"
+	GDM_IFACES_3="$C_GDM_IFACES_3"
+	GDM_IFACES_4="$C_GDM_IFACES_4"
+
+	read_cpu_stat
+	collect_wifi
+
+	# Read all 64-bit byte counters (WAN, br-lan CPU bridge, wifi_sw, LAN ports, GDMs)
+	# and router monotonic timestamp together in one tight pass (<1 ms, 0 forks) so
+	# bursty traffic never skews WAN vs LAN vs Wi-Fi rates across a poll.
+	local ts_ms=0 up_raw up_sec up_cs
+	if [ -r "${ROOT}/proc/uptime" ]; then
+		read -r up_raw _ < "${ROOT}/proc/uptime" 2>/dev/null || up_raw=""
+		to_uint "${up_raw%%.*}"; up_sec=$_U
+		up_cs=${up_raw#*.}
+		up_cs=${up_cs#0}
+		to_uint "$up_cs"; up_cs=$_U
+		ts_ms=$((up_sec * 1000 + up_cs * 10))
+	fi
+	detect_wan_info
+	read_netdev_bytes "br-lan"
+	local br_lan_json="{\"rx_bytes\":${NET_RX_B},\"tx_bytes\":${NET_TX_B}}"
+
+	local lan_ports_json="" lan_ports_seen=" " lan_phys_cand=" " lp phys_lp wifi_sw_rx=0 wifi_sw_tx=0
+	for lp in "${ROOT}"/sys/class/net/br-lan/brif/*; do
+		[ -e "$lp" ] || continue
+		lp=${lp##*/}
+		[ "$lp" = "$WAN_IFACE" ] && continue
+		[ -n "$WAN_PHYS_IFACE" ] && [ "$lp" = "$WAN_PHYS_IFACE" ] && continue
+		read_netdev_bytes "$lp"
+		case "$lp" in
+			phy*|wlan*)
+				wifi_sw_rx=$((wifi_sw_rx + NET_RX_B))
+				wifi_sw_tx=$((wifi_sw_tx + NET_TX_B))
+				continue
+				;;
+		esac
+		[ -n "$lan_ports_json" ] && lan_ports_json="${lan_ports_json},"
+		lan_ports_json="${lan_ports_json}\"${lp}\":{\"rx_bytes\":${NET_RX_B},\"tx_bytes\":${NET_TX_B}}"
+		lan_ports_seen="${lan_ports_seen}${lp} "
+		case "$lp" in
+			*.*)
+				phys_lp=${lp%%.*}
+				[ -n "$phys_lp" ] && lan_phys_cand="${lan_phys_cand}${phys_lp} "
+				;;
+		esac
+	done
+	# Also collect underlying physical LAN netdevs for 802.1Q VLAN subinterfaces
+	# (e.g. lan1.101 -> lan1) and non-bridged physical LAN ports so PPE hardware
+	# offload traffic that bypasses software VLAN netdevs is still accounted.
+	# Use DSA switch ports instead of the eth0 conduit when DSA ports exist so
+	# conduit traffic (which can include a DSA WAN port) is never double-counted.
+	local g1_lan_cands="$SW_PORTS_RAW"
+	[ -z "$g1_lan_cands" ] && g1_lan_cands="$GDM_IFACES_1"
+	for phys_lp in $lan_phys_cand $g1_lan_cands $GDM_IFACES_4; do
+		[ -n "$phys_lp" ] || continue
+		[ "$phys_lp" = "wed" ] && continue
+		[ "$phys_lp" = "$WAN_IFACE" ] && continue
+		[ -n "$WAN_PHYS_IFACE" ] && [ "$phys_lp" = "$WAN_PHYS_IFACE" ] && continue
+		case "$lan_ports_seen" in
+			*" $phys_lp "*) continue ;;
+		esac
+		[ -d "${ROOT}/sys/class/net/$phys_lp/statistics" ] || continue
+		lan_ports_seen="${lan_ports_seen}${phys_lp} "
+		read_netdev_bytes "$phys_lp"
+		[ -n "$lan_ports_json" ] && lan_ports_json="${lan_ports_json},"
+		lan_ports_json="${lan_ports_json}\"${phys_lp}\":{\"rx_bytes\":${NET_RX_B},\"tx_bytes\":${NET_TX_B},\"parent_phys\":true}"
+	done
+	local wifi_sw_json="{\"rx_bytes\":${wifi_sw_rx},\"tx_bytes\":${wifi_sw_tx}}"
+
+	local g1_ifs="$SW_PORTS_RAW"
+	[ -z "$g1_ifs" ] && g1_ifs="$GDM_IFACES_1"
+	sum_ifaces_bytes "$g1_ifs"; local g1_rb="$SUM_RX_B" g1_tb="$SUM_TX_B"
+	sum_ifaces_bytes "$GDM_IFACES_2"; local g2_rb="$SUM_RX_B" g2_tb="$SUM_TX_B"
+	local g3_rb="$WIFI_TOTAL_RX_B" g3_tb="$WIFI_TOTAL_TX_B" g3_wed=1
+	if [ "$GDM_IFACES_3" != "wed" ] && [ -n "$GDM_IFACES_3" ]; then
+		sum_ifaces_bytes "$GDM_IFACES_3"
+		g3_rb="$SUM_RX_B"; g3_tb="$SUM_TX_B"; g3_wed=0
+	fi
+	sum_ifaces_bytes "$GDM_IFACES_4"; local g4_rb="$SUM_RX_B" g4_tb="$SUM_TX_B"
+
+	# PSE port queue depths (0x1fb50150 + port*4: IQ=hi16, OQ=lo16) and
+	# drop counters (0x1fb50120 + port*4). Skip P7 (0x1fb5013c) for drop
+	# alarms because CDM4/WDMA counts normal NPU-recycled frames there;
+	# detect real P7 stalls via IQ>=120 && OQ==0 instead.
+	local i qval dval iq oq stalled pse_ports=""
+	for i in 0 1 2 3 4 5 6 7 8 9; do
+		devmem_v $((0x1fb50150 + i * 4)); qval=$_DV
+		iq=$(( (qval >> 16) & 0xFFFF ))
+		oq=$(( qval & 0xFFFF ))
+		dval=0
+		if [ "$i" -ne 7 ]; then
+			devmem_v $((0x1fb50120 + i * 4)); dval=$_DV
+		fi
+		stalled="false"
+		if [ "$i" -eq 7 ] && [ "$iq" -ge 120 ] && [ "$oq" -eq 0 ]; then
+			stalled="true"
+		fi
+		[ -n "$pse_ports" ] && pse_ports="${pse_ports},"
+		pse_ports="${pse_ports}{\"port\":${i},\"iq\":${iq},\"oq\":${oq},\"drops\":${dval},\"stalled\":${stalled}}"
+	done
+
+	# PSE shared buffer
+	devmem_v 0x1fb50104
+	local pse_used=$(( (_DV >> 16) & 0xFFFF ))
+	local pse_free=$(( _DV & 0x7FFF ))
+
+	# GDM1 (0x1fb50500), GDM2 (0x1fb51500), GDM3 (0x1fb51100), GDM4 (0x1fb52500)
+	local g2_skip=0
+	[ "$g2_rb" -eq 0 ] && [ "$g2_tb" -eq 0 ] && [ "$WAN_GDM" -ne 2 ] && g2_skip=1
+	read_gdm_counters_v 0x1fb50500 "$g1_rb" "$g1_tb" 0; local gdm1_j="$GDM_JSON"
+	read_gdm_counters_v 0x1fb51500 "$g2_rb" "$g2_tb" "$g2_skip"; local gdm2_j="$GDM_JSON"
+	read_gdm_counters_v 0x1fb51100 "$g3_rb" "$g3_tb" "$g3_wed"; local gdm3_j="$GDM_JSON"
+	read_gdm_counters_v 0x1fb52500 "$g4_rb" "$g4_tb" 0; local gdm4_j="$GDM_JSON"
+
+	# CDM counters (TX_OK, RXCPU_OK, RXHWF_OK, RXCPU_DROP, RXHWF_DROP)
+	local cdm1_tx cdm1_rxcpu cdm1_rxhwf cdm1_rxcpud cdm1_rxhwfd
+	devmem_v 0x1fb50580; cdm1_tx=$_DV
+	devmem_v 0x1fb50590; cdm1_rxcpu=$_DV
+	devmem_v 0x1fb50594; cdm1_rxhwf=$_DV
+	devmem_v 0x1fb505a0; cdm1_rxcpud=$_DV
+	devmem_v 0x1fb505a4; cdm1_rxhwfd=$_DV
+
+	local cdm2_tx cdm2_rxcpu cdm2_rxhwf cdm2_rxcpud cdm2_rxhwfd
+	devmem_v 0x1fb51580; cdm2_tx=$_DV
+	devmem_v 0x1fb51590; cdm2_rxcpu=$_DV
+	devmem_v 0x1fb51594; cdm2_rxhwf=$_DV
+	devmem_v 0x1fb515a0; cdm2_rxcpud=$_DV
+	devmem_v 0x1fb515a4; cdm2_rxhwfd=$_DV
+
+	# QDMA0 SRAM pool health & hardware WRED status (AN7581)
+	local qdma0_json="null"
+	if [ "$soc" = "en7581" ]; then
+		local q0_init q0_cngst q0_free q0_min_free q0_total q0_wred
+		devmem_v 0x1fb55000; q0_init=$_DV
+		devmem_v 0x1fb550a0; q0_cngst=$_DV
+		devmem_v 0x1fb550f0; q0_free=$_DV
+		devmem_v 0x1fb5510c; q0_min_free=$_DV
+		q0_total=$(( q0_init & 0xFFFF ))
+		[ "$q0_total" -eq 0 ] && q0_total=2048
+		q0_free=$(( q0_free & 0xFFFF ))
+		q0_min_free=$(( q0_min_free & 0xFFFF ))
+		q0_wred="false"
+		[ $(( (q0_cngst >> 28) & 1 )) -eq 1 ] && q0_wred="true"
+		qdma0_json="{\"total\":${q0_total},\"free\":${q0_free},\"min_free\":${q0_min_free},\"wred\":${q0_wred}}"
+	fi
+
+	printf '{"soc":"%s","ts_ms":%d,"has_wifi":%s,"wed_active":%s,"pse_ports":[%s],"pse_used":%d,"pse_free":%d,' "$soc" "$ts_ms" "${C_HAS_WIFI:-false}" "$C_WED_ACTIVE" "$pse_ports" "$pse_used" "$pse_free"
+	printf '"gdm_meta":%s,"gdm1":%s,"gdm2":%s,"gdm3":%s,"gdm4":%s,' "$C_GDM_META_JSON" "$gdm1_j" "$gdm2_j" "$gdm3_j" "$gdm4_j"
+	printf '"cdm1":{"tx":%d,"rx_cpu":%d,"rx_hwf":%d,"rx_cpu_drop":%d,"rx_hwf_drop":%d},' "$cdm1_tx" "$cdm1_rxcpu" "$cdm1_rxhwf" "$cdm1_rxcpud" "$cdm1_rxhwfd"
+	printf '"cdm2":{"tx":%d,"rx_cpu":%d,"rx_hwf":%d,"rx_cpu_drop":%d,"rx_hwf_drop":%d},' "$cdm2_tx" "$cdm2_rxcpu" "$cdm2_rxhwf" "$cdm2_rxcpud" "$cdm2_rxhwfd"
+	printf '"qdma0":%s,"cpu_stat":%s,"wan":%s,"br_lan":%s,"wifi_sw":%s,"lan_ports":{%s},"wifi_bands":%s,"wifi_stations":%s}' \
+		"$qdma0_json" "$CPU_STAT_JSON" "$WAN_JSON" "$br_lan_json" "$wifi_sw_json" "$lan_ports_json" "$WIFI_BANDS_JSON" "$WIFI_STATIONS_JSON"
+}
+
+case "$1" in
+	list)
+		echo '{"getStatus":{"skip_ppe_counts":"bool"},"getPpeEntries":{},"getFrameEngine":{},"setGovernor":{"governor":"str"},"setMinFreq":{"freq":"int"},"setMaxFreq":{"freq":"int"},"setOverclock":{"freq_mhz":"int"},"resetCpuFreq":{}}'
+		;;
+	call)
+		case "$2" in
+			getStatus)
+				input=""
+				[ ! -t 0 ] && IFS= read -r input 2>/dev/null || true
+				get_status "$input"
+				;;
+			getPpeEntries)
+				get_ppe_entries
+				;;
+			setGovernor)
+				read input
+				set_governor "$input"
+				;;
+			setMaxFreq)
+				read input
+				set_max_freq "$input"
+				;;
+			setMinFreq)
+				read input
+				set_min_freq "$input"
+				;;
+			setOverclock)
+				read input
+				set_overclock "$input"
+				;;
+			resetCpuFreq)
+				reset_cpufreq
+				;;
+			getFrameEngine)
+				get_frame_engine
+				;;
+			*)
+				echo '{"error":"Invalid method"}'
+				;;
+		esac
+		;;
+esac
