@@ -1,0 +1,39 @@
+#!/bin/sh /etc/rc.common
+
+# Re-apply the CPU settings stored by the LuCI page (and by luci-app-cpufreq,
+# which uses the same /etc/config/cpufreq schema). This is deliberately not a
+# daemon: the kernel keeps the governor and limits once they are written.
+START=96
+
+apply_settings() {
+	local path=/sys/devices/system/cpu/cpufreq/policy0
+	local governor minfreq maxfreq
+
+	[ -d "$path" ] || return 0
+	[ -f /etc/config/cpufreq ] || return 0
+	[ -f /lib/functions.sh ] && . /lib/functions.sh
+	config_load cpufreq 2>/dev/null || return 0
+
+	config_get governor cpufreq governor0
+	config_get minfreq cpufreq minfreq0
+	config_get maxfreq cpufreq maxfreq0
+
+	# Max before min: a previous boot may have left the window narrower than
+	# the new pair, and writing the wider bound first avoids a transient
+	# min > max rejection.
+	if [ -n "$maxfreq" ] && [ "$maxfreq" -gt 0 ] 2>/dev/null; then
+		echo "$maxfreq" > "$path/scaling_max_freq" 2>/dev/null
+	fi
+	if [ -n "$minfreq" ] && [ "$minfreq" -gt 0 ] 2>/dev/null; then
+		echo "$minfreq" > "$path/scaling_min_freq" 2>/dev/null
+	fi
+	if [ -n "$governor" ]; then
+		case " $(cat "$path/scaling_available_governors" 2>/dev/null) " in
+			*" $governor "*) echo "$governor" > "$path/scaling_governor" 2>/dev/null ;;
+		esac
+	fi
+}
+
+start() { apply_settings; }
+boot() { apply_settings; }
+reload() { apply_settings; }
