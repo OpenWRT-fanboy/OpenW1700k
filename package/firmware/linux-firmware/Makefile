@@ -34,6 +34,11 @@ define Package/firmware-default
   $(if $(3),PKGFLAGS:=$(3))
 endef
 
+define Build/Prepare
+	$(call Build/Prepare/Default)
+	$(CP) ./files/airoha/. $(PKG_BUILD_DIR)/airoha/
+endef
+
 define Build/Compile
 
 endef
