@@ -1,0 +1,15 @@
+#!/bin/sh
+
+# Re-apply packet steering after a netdev is (re)created. Wifi VAPs come
+# back with kernel-default (empty) rps masks on every reload, and the
+# packet_steering init triggers only cover network/firewall reloads and
+# interface events, not radio reconfiguration.
+
+[ "$ACTION" = add ] || exit 0
+dev="${DEVICENAME:-$INTERFACE}"
+[ -n "$dev" ] && [ -e "/sys/class/net/$dev/queues/rx-0/rps_cpus" ] || exit 0
+
+(
+	sleep 1
+	flock /var/run/packet-steering.hotplug /etc/init.d/packet_steering reload
+) &
