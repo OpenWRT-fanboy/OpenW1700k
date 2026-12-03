@@ -1,0 +1,133 @@
+Subject: [PATCH] wifi: mt76: mt7996: bypass NPU on 5 GHz when 6 GHz is active
+
+On MT7996 with Airoha NPU offload, 5 GHz and 6 GHz both use WDMA1. When
+stations are active on both bands, concurrent downlink flows can collapse
+to a few hundred Mbps.
+
+Add a reversible module parameter. When both a 5 GHz and a 6 GHz station
+are present, refuse NPU offload for 5 GHz flows so they use the host DMA
+path, tear down and rebind hardware flow offload entries on all interfaces
+of the radio, and restore the normal path once the contention state ends.
+The bypass flag is accessed atomically.
+
+The parameter is enabled by default and can be disabled with:
+
+  options mt7996e npu_bypass_5g_with_6g=N
+---
+--- a/mt7996/main.c
++++ b/mt7996/main.c
+@@ -6,6 +6,7 @@
+ #include "mt7996.h"
+ #include "mcu.h"
+ #include "mac.h"
++#include <net/netfilter/nf_flow_table.h>
+ 
+ int mt7996_run(struct mt7996_phy *phy)
+ {
+@@ -1531,6 +1532,41 @@ error_unlink:
+ 	return err;
+ }
+ 
++static void mt7996_npu_bypass_flow_cleanup(void *data, u8 *mac,
++					   struct ieee80211_vif *vif)
++{
++	struct wireless_dev *wdev = ieee80211_vif_to_wdev(vif);
++
++	if (wdev && wdev->netdev)
++		nf_flow_table_cleanup(wdev->netdev);
++}
++
++static void mt7996_npu_bypass_check(struct mt7996_dev *dev)
++{
++	struct mt76_phy *phy5, *phy6;
++	bool bypass;
++
++	if (!npu_bypass_5g_with_6g)
++		return;
++
++	mutex_lock(&dev->mt76.mutex);
++	phy5 = dev->mt76.phys[MT_BAND1];
++	phy6 = dev->mt76.phys[MT_BAND2];
++	bypass = phy5 && phy5->num_sta > 0 && phy6 && phy6->num_sta > 0;
++	if (bypass == READ_ONCE(dev->npu_bypass_5g)) {
++		mutex_unlock(&dev->mt76.mutex);
++		return;
++	}
++	WRITE_ONCE(dev->npu_bypass_5g, bypass);
++	mutex_unlock(&dev->mt76.mutex);
++
++	if (IS_ENABLED(CONFIG_NF_FLOW_TABLE))
++		ieee80211_iterate_interfaces(dev->mt76.hw,
++					     IEEE80211_IFACE_ITER_NORMAL,
++					     mt7996_npu_bypass_flow_cleanup,
++					     NULL);
++}
++
+ static int
+ mt7996_mac_sta_add(struct mt7996_dev *dev, struct ieee80211_vif *vif,
+ 		   struct ieee80211_sta *sta)
+@@ -1553,6 +1589,8 @@ mt7996_mac_sta_add(struct mt7996_dev *de
+ 
+ 	mutex_unlock(&dev->mt76.mutex);
+ 
++	mt7996_npu_bypass_check(dev);
++
+ 	return err;
+ }
+ 
+@@ -1999,6 +2037,8 @@ mt7996_mac_sta_remove(struct mt7996_dev
+ 	for (i = 0; i < ARRAY_SIZE(msta->link); i++)
+ 		mt7996_mac_sta_remove_link(dev, sta, i, true);
+ 	mutex_unlock(&dev->mt76.mutex);
++
++	mt7996_npu_bypass_check(dev);
+ }
+ 
+ static void
+@@ -3260,6 +3300,12 @@ mt7996_net_fill_forward_path(struct ieee
+ 	    !mt76_npu_device_active(&dev->mt76))
+ 		return -ENODEV;
+ 
++	if (is_mt7996(&dev->mt76) && mt76_npu_device_active(&dev->mt76) &&
++	    !mtk_wed_device_active(wed) && npu_bypass_5g_with_6g &&
++	    READ_ONCE(dev->npu_bypass_5g) &&
++	    msta_link->wcid.phy_idx == MT_BAND1)
++		return -ENODEV;
++
+ 	path->type = DEV_PATH_MTK_WDMA;
+ 	path->dev = ctx->dev;
+ #ifdef CONFIG_NET_MEDIATEK_SOC_WED
+--- a/mt7996/mmio.c
++++ b/mt7996/mmio.c
+@@ -17,6 +17,11 @@
+ static bool wed_enable;
+ module_param(wed_enable, bool, 0644);
+ 
++bool npu_bypass_5g_with_6g = true;
++module_param(npu_bypass_5g_with_6g, bool, 0644);
++MODULE_PARM_DESC(npu_bypass_5g_with_6g,
++		 "Bypass NPU for 5 GHz when a 6 GHz station is active (default: enabled)");
++
+ #define INVALID_REG_ADDR	0xffffffff
+ 
+ static const struct __base mt7996_reg_base[] = {
+--- a/mt7996/mt7996.h
++++ b/mt7996/mt7996.h
+@@ -568,6 +568,8 @@ struct mt7996_dev {
+ 
+ 	dma_addr_t npu_txd_addr[2 * MT7996_NPU_TXD_SIZE];
+ 
++	bool npu_bypass_5g;
++
+ 	bool ibf;
+ 	u8 fw_debug_wm;
+ 	u8 fw_debug_wa;
+@@ -758,6 +760,8 @@ mt7996_sta_link_protected(struct mt7996_
+ 	for (int __i = 0; __i < ARRAY_SIZE((dev)->radio_phy); __i++)	\
+ 		if (((phy) = (dev)->radio_phy[__i]) != NULL)
+ 
++extern bool npu_bypass_5g_with_6g;
++
+ extern const struct ieee80211_ops mt7996_ops;
+ extern struct pci_driver mt7996_pci_driver;
+ extern struct pci_driver mt7996_hif_driver;
