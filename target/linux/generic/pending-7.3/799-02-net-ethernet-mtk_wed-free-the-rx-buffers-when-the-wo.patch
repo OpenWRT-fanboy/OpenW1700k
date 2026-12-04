@@ -27,7 +27,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
 +	if (!dev->wlan.hw_rro || dev->hw_rro.desc)
  		return 0;
  
- 	page_list = kcalloc(n_pages, sizeof(*page_list), GFP_KERNEL);
+ 	page_list = kzalloc_objs(*page_list, n_pages);
 @@ -842,6 +842,9 @@ mtk_wed_rx_buffer_alloc(struct mtk_wed_d
  	struct mtk_wed_bm_desc *desc;
  	dma_addr_t desc_phys;
