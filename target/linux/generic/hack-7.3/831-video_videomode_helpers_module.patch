@@ -25,7 +25,6 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  drivers/video/fbdev/core/fbmon.c |   2 +-
  drivers/video/videomode.c        |   4 +
  8 files changed, 228 insertions(+), 210 deletions(-)
- create mode 100644 drivers/gpu/drm/drm_videomode.c
 
 --- a/drivers/gpu/drm/Kconfig
 +++ b/drivers/gpu/drm/Kconfig
@@ -43,7 +42,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	depends on DRM
 --- a/drivers/gpu/drm/Makefile
 +++ b/drivers/gpu/drm/Makefile
-@@ -165,6 +165,7 @@ obj-y			+= tests/
+@@ -169,6 +169,7 @@ obj-y			+= tests/
  
  obj-$(CONFIG_DRM_MIPI_DBI) += drm_mipi_dbi.o
  obj-$(CONFIG_DRM_MIPI_DSI) += drm_mipi_dsi.o
@@ -513,7 +512,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +videomode-helpers-$(CONFIG_OF) += of_display_timing.o of_videomode.o
 --- a/drivers/video/fbdev/core/fbmon.c
 +++ b/drivers/video/fbdev/core/fbmon.c
-@@ -1310,7 +1310,7 @@ int fb_get_mode(int flags, u32 val, stru
+@@ -1312,7 +1312,7 @@ int fb_get_mode(int flags, u32 val, stru
  	return err;
  }
  

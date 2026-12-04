@@ -7,14 +7,16 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
 ---
 --- a/tools/scripts/Makefile.include
 +++ b/tools/scripts/Makefile.include
-@@ -93,13 +93,15 @@ $(call allow-override,LLVM_STRIP,llvm-st
- endif
- 
- CC_NO_CLANG := $(shell $(CC) -dM -E -x c /dev/null | grep -Fq "__clang__"; echo $$?)
-+HOSTCC_NO_CLANG := $(shell $(HOSTCC) -dM -E -x c /dev/null | grep -Fq "__clang__"; echo $$?)
+@@ -105,6 +105,7 @@ endif
+ # may carry arguments, e.g. 'ccache gcc'. A missing compiler leaves
+ # CC_NO_CLANG at 1, as if the probe had failed.
+ CC_NO_CLANG := $(shell if command -v $(firstword $(CC)) >/dev/null 2>&1; then $(CC) -dM -E -x c /dev/null; fi | grep -Fq "__clang__"; echo $$?)
++HOSTCC_NO_CLANG := $(shell if command -v $(firstword $(HOSTCC)) >/dev/null 2>&1; then $(HOSTCC) -dM -E -x c /dev/null; fi | grep -Fq "__clang__"; echo $$?)
  
  # Some tools require bpftool
  SYSTEM_BPFTOOL	?= bpftool
+@@ -112,8 +113,9 @@ SYSTEM_BPFTOOL	?= bpftool
+ RUSTC		?= rustc
  
  ifeq ($(CC_NO_CLANG), 1)
 -EXTRA_WARNINGS += -Wstrict-aliasing=3
@@ -107,7 +109,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
  static const char *argv0_path;
 --- a/tools/objtool/Makefile
 +++ b/tools/objtool/Makefile
-@@ -42,6 +42,8 @@ OBJTOOL_LDFLAGS := $(LIBELF_LIBS) $(LIBS
+@@ -69,6 +69,8 @@ OBJTOOL_LDFLAGS := $(LIBSUBCMD) $(LIBELF
  elfshdr := $(shell echo '$(pound)include <libelf.h>' | $(HOSTCC) $(OBJTOOL_CFLAGS) -x c -E - 2>/dev/null | grep elf_getshdr)
  OBJTOOL_CFLAGS += $(if $(elfshdr),,-DLIBELF_USE_DEPRECATED)
  

@@ -12,7 +12,7 @@ Signed-off-by: "Michael C. Pratt" <mcpratt@pm.me>
 
 --- a/drivers/nvmem/layouts/u-boot-env.c
 +++ b/drivers/nvmem/layouts/u-boot-env.c
-@@ -53,6 +53,8 @@ static int u_boot_env_parse_cells(struct
+@@ -54,6 +54,8 @@ static int u_boot_env_parse_cells(struct
  {
  	char *data = buf + data_offset;
  	char *var, *value, *eq;
@@ -21,7 +21,7 @@ Signed-off-by: "Michael C. Pratt" <mcpratt@pm.me>
  
  	for (var = data;
  	     var < data + data_len && *var;
-@@ -71,17 +73,22 @@ static int u_boot_env_parse_cells(struct
+@@ -72,17 +74,22 @@ static int u_boot_env_parse_cells(struct
  		info.offset = data_offset + value - data;
  		info.bytes = strlen(value);
  		info.np = of_get_child_by_name(dev->of_node, info.name);

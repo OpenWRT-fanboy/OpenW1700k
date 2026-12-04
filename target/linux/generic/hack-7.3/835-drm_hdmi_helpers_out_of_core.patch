@@ -33,7 +33,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/Documentation/gpu/drm-kms-helpers.rst
 +++ b/Documentation/gpu/drm-kms-helpers.rst
-@@ -260,6 +260,12 @@ Functions Reference
+@@ -256,6 +256,12 @@ Functions Reference
  .. kernel-doc:: drivers/gpu/drm/display/drm_hdmi_state_helper.c
     :export:
  
@@ -67,7 +67,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	select DRM_KMS_HELPER
  	select SND_SOC_HDMI_CODEC if SND_SOC
  	help
-@@ -116,6 +118,7 @@ config DRM_ITE_IT6505
+@@ -123,6 +125,7 @@ config DRM_ITE_IT6505
  	depends on OF
  	select DRM_DISPLAY_DP_HELPER
  	select DRM_DISPLAY_HDCP_HELPER
@@ -75,16 +75,16 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	select DRM_DISPLAY_HELPER
  	select DRM_DISPLAY_DP_AUX_BUS
  	select DRM_KMS_HELPER
-@@ -187,6 +190,8 @@ config DRM_LONTIUM_LT9611UXC
- config DRM_ITE_IT66121
- 	tristate "ITE IT66121 HDMI bridge"
+@@ -215,6 +218,8 @@ config DRM_ITE_IT66121
+ config DRM_LVDS_CODEC
+ 	tristate "Transparent LVDS encoders and decoders support"
  	depends on OF
 +	select DRM_DISPLAY_HDMI_HELPER
 +	select DRM_DISPLAY_HELPER
  	select DRM_KMS_HELPER
- 	select REGMAP_I2C
+ 	select DRM_PANEL_BRIDGE
  	help
-@@ -284,6 +289,8 @@ config DRM_SAMSUNG_DSIM
+@@ -314,6 +319,8 @@ config DRM_SAMSUNG_DSIM
  config DRM_SIL_SII8620
  	tristate "Silicon Image SII8620 HDMI/MHL bridge"
  	depends on OF
@@ -93,7 +93,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	select DRM_KMS_HELPER
  	select EXTCON
  	depends on RC_CORE || !RC_CORE
-@@ -293,6 +300,8 @@ config DRM_SIL_SII8620
+@@ -323,6 +330,8 @@ config DRM_SIL_SII8620
  config DRM_SII902X
  	tristate "Silicon Image sii902x RGB/HDMI bridge"
  	depends on OF
@@ -104,8 +104,8 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	select I2C_MUX
 --- a/drivers/gpu/drm/bridge/analogix/Kconfig
 +++ b/drivers/gpu/drm/bridge/analogix/Kconfig
-@@ -17,6 +17,7 @@ config DRM_ANALOGIX_ANX78XX
- 	tristate "Analogix ANX78XX bridge"
+@@ -18,6 +18,7 @@ config DRM_ANALOGIX_ANX78XX
+ 	depends on OF
  	select DRM_ANALOGIX_DP
  	select DRM_DISPLAY_DP_HELPER
 +	select DRM_DISPLAY_HDMI_HELPER
@@ -147,7 +147,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +		return true;
 +
 +	return connector->display_info.hdmi.scdc.supported ||
-+		connector->display_info.color_formats & DRM_COLOR_FORMAT_YCBCR420;
++		connector->display_info.color_formats & BIT(DRM_OUTPUT_COLOR_FORMAT_YCBCR420);
 +}
 +
 +static u8 drm_mode_hdmi_vic(const struct drm_connector *connector,
@@ -440,8 +440,8 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +enum hdmi_picture_aspect;
  
  struct cea_sad;
- struct drm_atomic_state;
-@@ -303,6 +304,9 @@ void drm_edid_cta_sad_get(const struct c
+ struct drm_atomic_commit;
+@@ -304,6 +305,9 @@ void drm_edid_cta_sad_get(const struct c
  void drm_edid_cta_sad_set(struct cea_sad *cta_sad, const u8 *sad);
  ssize_t drm_edid_connector_property_show(struct drm_connector *connector,
  					 char *buf, loff_t off, size_t count);
@@ -453,7 +453,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  #ifdef CONFIG_DRM_LOAD_EDID_FIRMWARE
 --- a/drivers/gpu/drm/drm_edid.c
 +++ b/drivers/gpu/drm/drm_edid.c
-@@ -4399,7 +4399,7 @@ static bool drm_valid_cea_vic(u8 vic)
+@@ -4425,7 +4425,7 @@ static bool drm_valid_cea_vic(u8 vic)
  	return cea_mode_for_vic(vic) != NULL;
  }
  
@@ -462,7 +462,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  {
  	const struct drm_display_mode *mode = cea_mode_for_vic(video_code);
  
-@@ -4408,11 +4408,13 @@ static enum hdmi_picture_aspect drm_get_
+@@ -4434,11 +4434,13 @@ static enum hdmi_picture_aspect drm_get_
  
  	return HDMI_PICTURE_ASPECT_NONE;
  }
@@ -477,7 +477,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  /*
   * Calculate the alternate clock for HDMI modes (those from the HDMI vendor
-@@ -4463,7 +4465,7 @@ static u8 drm_match_hdmi_mode_clock_tole
+@@ -4489,7 +4491,7 @@ static u8 drm_match_hdmi_mode_clock_tole
   *
   * Returns the HDMI Video ID (VIC) of the mode or 0 if it isn't one.
   */
@@ -486,7 +486,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  {
  	unsigned int match_flags = DRM_MODE_MATCH_TIMINGS | DRM_MODE_MATCH_FLAGS;
  	u8 vic;
-@@ -4489,6 +4491,7 @@ static u8 drm_match_hdmi_mode(const stru
+@@ -4515,6 +4517,7 @@ static u8 drm_match_hdmi_mode(const stru
  	}
  	return 0;
  }
@@ -494,7 +494,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  static bool drm_valid_hdmi_vic(u8 vic)
  {
-@@ -6057,22 +6060,6 @@ static void update_cta_y420cmdb(struct d
+@@ -6090,22 +6093,6 @@ static void update_cta_y420cmdb(struct d
  	}
  }
  
@@ -517,7 +517,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  /* CTA-861-H YCbCr 4:2:0 Video Data Block (CTA Y420VDB) */
  static void parse_cta_y420vdb(struct drm_connector *connector,
  			      const struct cea_db *db)
-@@ -7216,281 +7203,6 @@ int drm_add_modes_noedid(struct drm_conn
+@@ -7341,281 +7328,6 @@ int drm_add_modes_noedid(struct drm_conn
  }
  EXPORT_SYMBOL(drm_add_modes_noedid);
  
@@ -531,7 +531,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 -		return true;
 -
 -	return connector->display_info.hdmi.scdc.supported ||
--		connector->display_info.color_formats & DRM_COLOR_FORMAT_YCBCR420;
+-		connector->display_info.color_formats & BIT(DRM_OUTPUT_COLOR_FORMAT_YCBCR420);
 -}
 -
 -static u8 drm_mode_hdmi_vic(const struct drm_connector *connector,
@@ -810,7 +810,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	select DRM_KMS_HELPER
  	select VIDEOMODE_HELPERS
  	select FB_DMAMEM_HELPERS if DRM_FBDEV_EMULATION
-@@ -80,6 +80,7 @@ config DRM_EXYNOS_HDMI
+@@ -83,6 +83,7 @@ config DRM_EXYNOS_HDMI
  	bool "HDMI"
  	depends on DRM_EXYNOS_MIXER || DRM_EXYNOS5433_DECON
  	select CEC_CORE if CEC_NOTIFIER

@@ -29,7 +29,7 @@ Signed-off-by: Jakub Kicinski <kuba@kernel.org>
 
 --- a/drivers/net/usb/smsc95xx.c
 +++ b/drivers/net/usb/smsc95xx.c
-@@ -1263,6 +1263,7 @@ static int smsc95xx_bind(struct usbnet *
+@@ -1252,6 +1252,7 @@ static int smsc95xx_bind(struct usbnet *
  		goto unregister_mdio;
  	}
  
