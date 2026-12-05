@@ -804,7 +804,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	mutex_unlock(&priv->mdiodev->bus->mdio_lock);
  
  	return ret;
-@@ -570,9 +587,11 @@ int mxl862xx_smdio_write(struct mxl862xx
+@@ -569,9 +586,11 @@ int mxl862xx_smdio_write(struct mxl862xx
  void mxl862xx_host_init(struct mxl862xx_priv *priv)
  {
  	INIT_WORK(&priv->crc_err_work, mxl862xx_crc_err_work_fn);

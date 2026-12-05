@@ -136,7 +136,7 @@
  	if (flow_rule_match_key(rule, FLOW_DISSECTOR_KEY_CONTROL)) {
  		struct flow_match_control match;
  
-@@ -1282,6 +1351,8 @@ static int airoha_ppe_flow_offload_repla
+@@ -1283,6 +1352,8 @@ static int airoha_ppe_flow_offload_repla
  		return -ENOMEM;
  
  	e->cookie = f->cookie;
