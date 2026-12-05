@@ -313,7 +313,7 @@ Tested-by: Aleksander Jan Bajkowski <olek2@wp.pl>
  	device_del(&phydev->mdio.dev);
  
  	/* Assert the reset signal */
-@@ -4034,8 +4145,14 @@ static int __init phy_init(void)
+@@ -4042,8 +4153,14 @@ static int __init phy_init(void)
  	if (rc)
  		goto err_c45;
  
@@ -328,7 +328,7 @@ Tested-by: Aleksander Jan Bajkowski <olek2@wp.pl>
  err_c45:
  	phy_driver_unregister(&genphy_c45_driver);
  err_ethtool_phy_ops:
-@@ -4052,6 +4169,7 @@ err_class:
+@@ -4060,6 +4177,7 @@ err_class:
  
  static void __exit phy_exit(void)
  {

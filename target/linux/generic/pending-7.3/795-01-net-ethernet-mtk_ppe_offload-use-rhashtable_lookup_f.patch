@@ -44,7 +44,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		return -EEXIST;
  
  	if (flow_rule_match_key(rule, FLOW_DISSECTOR_KEY_META)) {
-@@ -531,8 +532,8 @@ mtk_flow_offload_destroy(struct mtk_eth
+@@ -532,8 +533,8 @@ mtk_flow_offload_destroy(struct mtk_eth
  {
  	struct mtk_flow_entry *entry;
  
@@ -55,7 +55,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	if (!entry)
  		return -ENOENT;
  
-@@ -553,8 +554,8 @@ mtk_flow_offload_stats(struct mtk_eth *e
+@@ -554,8 +555,8 @@ mtk_flow_offload_stats(struct mtk_eth *e
  	u64 packets, bytes;
  	int idle;
  

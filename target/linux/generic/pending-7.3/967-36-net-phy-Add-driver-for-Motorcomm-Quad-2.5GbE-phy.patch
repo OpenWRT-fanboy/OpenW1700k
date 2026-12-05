@@ -1707,7 +1707,7 @@ changes in v2:
  
 --- a/drivers/net/phy/phy-c45.c
 +++ b/drivers/net/phy/phy-c45.c
-@@ -1408,6 +1408,61 @@ int genphy_c45_fast_retrain(struct phy_d
+@@ -1445,6 +1445,61 @@ int genphy_c45_fast_retrain(struct phy_d
  EXPORT_SYMBOL_GPL(genphy_c45_fast_retrain);
  
  /**
@@ -1771,7 +1771,7 @@ changes in v2:
   * @plca_cfg: output structure to store the PLCA configuration
 --- a/include/linux/phy.h
 +++ b/include/linux/phy.h
-@@ -2032,6 +2032,7 @@ int genphy_c45_loopback(struct phy_devic
+@@ -2364,6 +2364,7 @@ int genphy_c45_loopback(struct phy_devic
  int genphy_c45_pma_resume(struct phy_device *phydev);
  int genphy_c45_pma_suspend(struct phy_device *phydev);
  int genphy_c45_fast_retrain(struct phy_device *phydev, bool enable);
@@ -1781,7 +1781,7 @@ changes in v2:
  int genphy_c45_plca_set_cfg(struct phy_device *phydev,
 --- a/include/uapi/linux/mdio.h
 +++ b/include/uapi/linux/mdio.h
-@@ -59,6 +59,7 @@
+@@ -63,6 +63,7 @@
  /* Media-dependent registers. */
  #define MDIO_PMA_10GBT_SWAPPOL	130	/* 10GBASE-T pair swap & polarity */
  #define MDIO_PMA_10GBT_TXPWR	131	/* 10GBASE-T TX power control */
@@ -1789,7 +1789,7 @@ changes in v2:
  #define MDIO_PMA_10GBT_SNR	133	/* 10GBASE-T SNR margin, lane A.
  					 * Lanes B-D are numbered 134-136. */
  #define MDIO_PMA_10GBR_FSRT_CSR	147	/* 10GBASE-R fast retrain status and control */
-@@ -291,6 +292,17 @@
+@@ -320,6 +321,17 @@
  /* PMA 10GBASE-R Fast Retrain status and control register. */
  #define MDIO_PMA_10GBR_FSRT_ENABLE	0x0001	/* Fast retrain enable */
  
@@ -1809,7 +1809,7 @@ changes in v2:
  
 --- a/drivers/net/phy/Kconfig
 +++ b/drivers/net/phy/Kconfig
-@@ -340,6 +340,7 @@ config MICROSEMI_PHY
+@@ -361,6 +361,7 @@ config MICROSEMI_PHY
  
  config MOTORCOMM_PHY
  	tristate "Motorcomm PHYs"

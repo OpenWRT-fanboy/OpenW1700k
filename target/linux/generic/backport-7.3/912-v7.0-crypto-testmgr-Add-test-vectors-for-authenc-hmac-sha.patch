@@ -18,7 +18,7 @@ Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
 
 --- a/crypto/testmgr.c
 +++ b/crypto/testmgr.c
-@@ -4153,6 +4153,13 @@
+@@ -4153,6 +4153,13 @@ static const struct alg_test_desc alg_te
  			.aead = __VECS(hmac_sha224_aes_cbc_tv_temp)
  		}
  	}, {
@@ -34,7 +34,7 @@ Signed-off-by: Herbert Xu <herbert@gondor.apana.org.au>
  		.test = alg_test_aead,
 --- a/crypto/testmgr.h
 +++ b/crypto/testmgr.h
-@@ -16139,6 +16139,291 @@
+@@ -16139,6 +16139,291 @@ static const struct aead_testvec hmac_sh
  	},
  };
  

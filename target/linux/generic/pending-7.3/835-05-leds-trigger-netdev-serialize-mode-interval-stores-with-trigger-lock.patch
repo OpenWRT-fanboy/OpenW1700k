@@ -59,7 +59,7 @@ v2:
 
 --- a/drivers/leds/trigger/ledtrig-netdev.c
 +++ b/drivers/leds/trigger/ledtrig-netdev.c
-@@ -81,6 +81,17 @@
+@@ -81,6 +81,17 @@ struct led_netdev_data {
  
  static const struct attribute_group netdev_trig_link_speed_attrs_group;
  
@@ -77,7 +77,7 @@ v2:
  static void set_baseline_state(struct led_netdev_data *trigger_data)
  {
  	int current_brightness;
-@@ -164,10 +175,7 @@
+@@ -164,10 +175,7 @@ static void set_baseline_state(struct le
  		/* If we are looking for RX/TX start periodically
  		 * checking stats
  		 */
@@ -89,7 +89,7 @@ v2:
  			schedule_delayed_work(&trigger_data->work, 0);
  	}
  }
-@@ -385,7 +393,7 @@
+@@ -385,7 +393,7 @@ static ssize_t netdev_led_attr_store(str
  {
  	struct led_netdev_data *trigger_data = led_trigger_get_drvdata(dev);
  	struct led_classdev *led_cdev = trigger_data->led_cdev;
@@ -98,7 +98,7 @@ v2:
  	int ret;
  	int bit;
  
-@@ -417,6 +425,10 @@
+@@ -417,6 +425,10 @@ static ssize_t netdev_led_attr_store(str
  		return -EINVAL;
  	}
  
@@ -109,7 +109,7 @@ v2:
  	if (state)
  		set_bit(bit, &mode);
  	else
-@@ -432,20 +444,26 @@
+@@ -432,20 +444,26 @@ static ssize_t netdev_led_attr_store(str
  	     test_bit(TRIGGER_NETDEV_LINK_25000, &mode) ||
  	     test_bit(TRIGGER_NETDEV_LINK_40000, &mode) ||
  	     test_bit(TRIGGER_NETDEV_LINK_50000, &mode) ||
@@ -139,7 +139,7 @@ v2:
  	return size;
  }
  
-@@ -497,9 +515,6 @@
+@@ -497,9 +515,6 @@ static ssize_t interval_store(struct dev
  	unsigned long value;
  	int ret;
  
@@ -149,7 +149,7 @@ v2:
  	ret = kstrtoul(buf, 0, &value);
  	if (ret)
  		return ret;
-@@ -508,11 +523,21 @@
+@@ -508,11 +523,21 @@ static ssize_t interval_store(struct dev
  	if (value < 5 || value > 10000)
  		return -EINVAL;
  
@@ -172,7 +172,7 @@ v2:
  	return size;
  }
  
-@@ -694,11 +719,8 @@
+@@ -694,11 +719,8 @@ static void netdev_trig_work(struct work
  		return;
  	}
  

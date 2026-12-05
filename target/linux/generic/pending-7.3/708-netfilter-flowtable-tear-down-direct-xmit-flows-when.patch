@@ -50,7 +50,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/include/linux/netfilter.h
 +++ b/include/linux/netfilter.h
-@@ -67,6 +67,13 @@
+@@ -67,6 +67,13 @@ static inline void nf_inet_addr_mask(con
  #endif
  }
  
@@ -66,7 +66,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  struct sk_buff;
 --- a/include/net/netfilter/nf_flow_table.h
 +++ b/include/net/netfilter/nf_flow_table.h
-@@ -151,6 +151,9 @@
+@@ -151,6 +151,9 @@ struct flow_offload_tuple {
  	u16				dir:2,
  					xmit_type:3,
  					encap_num:2,
@@ -76,7 +76,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  					needs_gso_segment:1,
  					tun_num:2,
  					in_vlan_ingress:2;
-@@ -235,7 +238,10 @@
+@@ -235,7 +238,10 @@ struct nf_flow_route {
  			u32			hw_ifindex;
  			u8			h_source[ETH_ALEN];
  			u8			h_dest[ETH_ALEN];
@@ -90,7 +90,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	} tuple[FLOW_OFFLOAD_DIR_MAX];
 --- a/net/bridge/Makefile
 +++ b/net/bridge/Makefile
-@@ -14,6 +14,8 @@
+@@ -14,6 +14,8 @@ bridge-$(CONFIG_SYSFS) += br_sysfs_if.o
  
  bridge-$(subst m,y,$(CONFIG_BRIDGE_NETFILTER)) += br_nf_core.o
  
@@ -101,7 +101,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  obj-$(CONFIG_BRIDGE_NETFILTER) += br_netfilter.o
 --- a/net/bridge/br.c
 +++ b/net/bridge/br.c
-@@ -491,6 +491,7 @@
+@@ -491,6 +491,7 @@ err_out:
  
  static void __exit br_deinit(void)
  {
@@ -152,7 +152,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +}
 --- a/net/bridge/br_private.h
 +++ b/net/bridge/br_private.h
-@@ -2014,6 +2014,19 @@
+@@ -2014,6 +2014,19 @@ struct nf_br_ops {
  };
  extern const struct nf_br_ops __rcu *nf_br_ops;
  
@@ -174,7 +174,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  int br_nf_core_init(void);
 --- a/net/netfilter/core.c
 +++ b/net/netfilter/core.c
-@@ -814,6 +814,9 @@
+@@ -814,6 +814,9 @@ static struct pernet_operations netfilte
  	.exit = netfilter_net_exit,
  };
  
@@ -194,7 +194,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  #include <linux/netdevice.h>
  #include <net/ip.h>
  #include <net/ip6_route.h>
-@@ -139,6 +140,9 @@
+@@ -139,6 +140,9 @@ static int flow_offload_fill_route(struc
  		memcpy(flow_tuple->out.h_source, route->tuple[dir].out.h_source,
  		       ETH_ALEN);
  		flow_tuple->out.ifidx = route->tuple[dir].out.ifindex;
@@ -204,7 +204,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		break;
  	case FLOW_OFFLOAD_XMIT_XFRM:
  	case FLOW_OFFLOAD_XMIT_NEIGH:
-@@ -572,6 +576,40 @@
+@@ -573,6 +577,40 @@ static void nf_flow_table_extend_ct_time
  	nf_ct_put(ct);
  }
  
@@ -245,7 +245,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  static void nf_flow_offload_gc_step(struct nf_flowtable *flow_table,
  				    struct flow_offload *flow, void *data)
  {
-@@ -586,6 +624,8 @@
+@@ -587,6 +625,8 @@ static void nf_flow_offload_gc_step(stru
  	    nf_ct_is_dying(flow->ct) ||
  	    !nf_flow_dst_check(&flow->tuplehash[FLOW_OFFLOAD_DIR_ORIGINAL].tuple) ||
  	    !nf_flow_dst_check(&flow->tuplehash[FLOW_OFFLOAD_DIR_REPLY].tuple) ||
@@ -256,7 +256,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		teardown = true;
 --- a/net/netfilter/nf_flow_table_path.c
 +++ b/net/netfilter/nf_flow_table_path.c
-@@ -95,6 +95,9 @@
+@@ -100,6 +100,9 @@ struct nft_forward_info {
  	u8 ingress_vlans;
  	u8 h_source[ETH_ALEN];
  	u8 h_dest[ETH_ALEN];
@@ -266,8 +266,8 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	bool needs_gso_segment;
  	enum flow_offload_xmit_type xmit_type;
  };
-@@ -107,7 +110,7 @@
- 			     unsigned char *ha, struct nft_flowtable *ft)
+@@ -113,7 +116,7 @@ static int nft_dev_path_info(struct net_
+ 			     struct nft_flowtable *ft)
  {
  	const struct net_device_path *path;
 -	int i;
@@ -275,7 +275,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	memcpy(info->h_dest, ha, ETH_ALEN);
  
-@@ -148,6 +151,8 @@
+@@ -154,6 +157,8 @@ static int nft_dev_path_info(struct net_
  				info->encap[info->num_encaps].proto =
  					path->encap.proto;
  				info->num_encaps++;
@@ -284,7 +284,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  			}
  			if (path->type == DEV_PATH_PPPOE) {
  				memcpy(info->h_dest, path->encap.h_dest, ETH_ALEN);
-@@ -183,6 +188,14 @@
+@@ -189,6 +194,14 @@ static int nft_dev_path_info(struct net_
  			case DEV_PATH_BR_VLAN_KEEP:
  				break;
  			}
@@ -298,8 +298,8 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +					    path->bridge.vlan_proto;
  			info->xmit_type = FLOW_OFFLOAD_XMIT_DIRECT;
  			break;
- 		default:
-@@ -260,6 +273,9 @@
+ 		case DEV_PATH_MTK_WDMA:
+@@ -304,6 +317,9 @@ static int nft_dev_forward_path(const st
  	if (info.xmit_type == FLOW_OFFLOAD_XMIT_DIRECT) {
  		memcpy(route->tuple[dir].out.h_source, info.h_source, ETH_ALEN);
  		memcpy(route->tuple[dir].out.h_dest, info.h_dest, ETH_ALEN);
