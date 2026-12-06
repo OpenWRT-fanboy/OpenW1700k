@@ -18,7 +18,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
 
 --- a/drivers/clk/clk-en7523.c
 +++ b/drivers/clk/clk-en7523.c
-@@ -13,6 +13,7 @@
+@@ -14,6 +14,7 @@
  #include <linux/reset-controller.h>
  #include <linux/spinlock.h>
  #include <dt-bindings/clock/en7523-clk.h>
@@ -26,7 +26,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  #include <dt-bindings/reset/airoha,en7523-reset.h>
  #include <dt-bindings/reset/airoha,en7581-reset.h>
  #include <dt-bindings/clock/econet,en751221-scu.h>
-@@ -253,6 +254,14 @@ static const u32 crypto_base[] = { 54000
+@@ -255,6 +256,14 @@
  static const u32 emmc7581_base[] = { 200000000, 150000000 };
  /* EN751221 */
  static const u32 gsw751221_base[] = { 500000000, 250000000, 400000000, 200000000 };
@@ -41,7 +41,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  
  static const struct en_clk_desc en7523_base_clks[] = {
  	{
-@@ -437,6 +446,125 @@ static const struct en_clk_desc en7581_b
+@@ -439,6 +448,125 @@
  	}
  };
  
@@ -167,7 +167,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  static const u16 en7581_rst_ofs[] = {
  	REG_RST_CTRL2,
  	REG_RST_CTRL1,
-@@ -612,6 +740,64 @@ static const u16 en751221_rst_map[] = {
+@@ -620,6 +748,64 @@
  	[EN751221_USB_PHY_P1_RST]	= 3 * RST_NR_PER_BANK + 7,
  };
  
@@ -232,7 +232,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  static int en7581_reset_register(struct device *dev, void __iomem *base,
  				 const u16 *rst_map, int nr_resets,
  				 const u16 *rst_reg_ofs);
-@@ -1463,6 +1649,45 @@ static int en7581_clk_hw_init(struct pla
+@@ -1477,6 +1663,45 @@
  	return en7581_serdes_phy_register(&pdev->dev);
  }
  
@@ -278,7 +278,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  static enum en_hir get_hw_id(void __iomem *np_base)
  {
  	u32 val = FIELD_GET(REG_HIR_MASK, readl(np_base + REG_HIR));
-@@ -1619,6 +1844,19 @@ static const struct en_clk_soc_data en75
+@@ -1637,6 +1862,19 @@
  	.hw_init = en7581_clk_hw_init,
  };
  
@@ -298,7 +298,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  static const struct en_clk_soc_data en751221_data = {
  	.num_clocks = EN751221_MAX_CLKS,
  	.pcie_ops = {
-@@ -1633,6 +1871,7 @@ static const struct en_clk_soc_data en75
+@@ -1651,6 +1889,7 @@
  static const struct of_device_id of_match_clk_en7523[] = {
  	{ .compatible = "airoha,en7523-scu", .data = &en7523_data },
  	{ .compatible = "airoha,en7581-scu", .data = &en7581_data },
