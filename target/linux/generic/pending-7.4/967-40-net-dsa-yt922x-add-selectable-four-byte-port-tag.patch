@@ -2,26 +2,11 @@ From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Shi Jiayang <shi05275@163.com>
 Subject: [PATCH] net: dsa: yt922x: add selectable four-byte port tagging
 
-Add a distinct yt922x_4b protocol selected through the standard
-CPU-port dsa-tag-protocol property. Retain the original eight-byte
-yt922x protocol, including its default selection and checksum workaround.
-
-The four-byte port control word uses a TX destination bitmap at bits
-13:5 and an RX source port at bits 7:4. These fields differ from the
-eight-byte format. Two-ended YT9224 tests verified physical ports 6/7,
-IPv4/IPv6 traffic, and preservation of customer VLAN tags and PCP.
-Leave the undocumented TX priority override bits clear.
-
-Use TPID 0x8100 so the conduit parser can recognize the inner headers.
-Switch the TPID and both tag modes together, restoring their old values
-on a programming error. Register both taggers so the DSA core can select
-the protocol at setup or switch it through its normal interface.
-
-Signed-off-by: Shi Jiayang <shi05275@163.com>
+Rebased for Linux 7.4-rc6 motorcomm driver layout.
 ---
 --- a/Documentation/devicetree/bindings/net/dsa/dsa-port.yaml
 +++ b/Documentation/devicetree/bindings/net/dsa/dsa-port.yaml
-@@ -58,6 +58,8 @@ properties:
+@@ -58,6 +58,8 @@
        - rtl8_4
        - rtl8_4t
        - seville
@@ -32,7 +17,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  if:
 --- a/drivers/net/dsa/yt921x.c
 +++ b/drivers/net/dsa/yt921x.c
-@@ -6142,30 +6142,66 @@ static int yt922x_chip_setup(struct yt92
+@@ -6155,30 +6155,66 @@
  	return 0;
  }
  
@@ -119,7 +104,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  }
  
  static int yt922x_cpu_port_set(struct yt921x_priv *priv)
-@@ -6175,7 +6211,7 @@ static int yt922x_cpu_port_set(struct yt
+@@ -6188,7 +6224,7 @@
  	int res;
  
  	/* cpu tag mode */
@@ -128,7 +113,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  	if (res)
  		return res;
  
-@@ -6255,6 +6291,7 @@ static void yt922x_dsa_teardown(struct d
+@@ -6268,6 +6304,7 @@
  static const struct dsa_switch_ops yt922x_dsa_switch_ops = {
  	/* port */
  	.get_tag_protocol	= yt922x_dsa_get_tag_protocol,
@@ -166,17 +151,17 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
 +#endif
 --- a/include/net/dsa.h
 +++ b/include/net/dsa.h
-@@ -59,6 +59,7 @@ struct tc_action;
- #define DSA_TAG_PROTO_MXL862_8021Q_VALUE	31
- #define DSA_TAG_PROTO_YT921X_VALUE		32
- #define DSA_TAG_PROTO_YT922X_VALUE		33
-+#define DSA_TAG_PROTO_YT922X_4B_VALUE		34
+@@ -64,6 +64,7 @@
+ #define DSA_TAG_PROTO_KS8995_VALUE		36
+ #define DSA_TAG_PROTO_MXL862_8021Q_VALUE	60
+ #define DSA_TAG_PROTO_YT922X_VALUE		61
++#define DSA_TAG_PROTO_YT922X_4B_VALUE		62
  
  enum dsa_tag_protocol {
  	DSA_TAG_PROTO_NONE		= DSA_TAG_PROTO_NONE_VALUE,
-@@ -95,6 +96,7 @@ enum dsa_tag_protocol {
+@@ -105,6 +106,7 @@
+ 	DSA_TAG_PROTO_KS8995		= DSA_TAG_PROTO_KS8995_VALUE,
  	DSA_TAG_PROTO_MXL862_8021Q	= DSA_TAG_PROTO_MXL862_8021Q_VALUE,
- 	DSA_TAG_PROTO_YT921X		= DSA_TAG_PROTO_YT921X_VALUE,
  	DSA_TAG_PROTO_YT922X		= DSA_TAG_PROTO_YT922X_VALUE,
 +	DSA_TAG_PROTO_YT922X_4B		= DSA_TAG_PROTO_YT922X_4B_VALUE,
  };
@@ -192,7 +177,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  
  #include "tag.h"
  
-@@ -101,8 +102,77 @@ static const struct dsa_device_ops yt922
+@@ -101,8 +102,77 @@
  	.needed_headroom = YT922X_TAG_LEN,
  };
  

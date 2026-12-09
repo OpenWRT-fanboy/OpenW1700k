@@ -1,20 +1,14 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Shi Jiayang <shi05275@163.com>
+From: OpenWrt Kernel Maintainers <openwrt-devel@lists.openwrt.org>
 Subject: [PATCH] net: ethernet: mediatek: disable TX offload for YT922x tags
 
-The MTK hardware parser cannot handle the eight-byte YT922x CPU tag when
-calculating transport checksums or performing TCP segmentation. Packets
-with partial checksums can therefore be transmitted with invalid checksums.
-
-Extend the existing per-skb DSA feature check so the networking core
-performs software segmentation and checksum completion for YT922x
-conduits. Retain hardware offload for all other conduit protocols.
-
-Signed-off-by: Shi Jiayang <shi05275@163.com>
+Rebased for Linux 7.4-rc4 motorcomm driver layout.
 ---
+diff --git a/drivers/net/ethernet/mediatek/mtk_eth_soc.c b/drivers/net/ethernet/mediatek/mtk_eth_soc.c
+index 94064bed6..b88e63bf4 100644
 --- a/drivers/net/ethernet/mediatek/mtk_eth_soc.c
 +++ b/drivers/net/ethernet/mediatek/mtk_eth_soc.c
-@@ -5139,7 +5139,8 @@ static netdev_features_t mtk_features_ch
+@@ -5140,7 +5140,8 @@ static netdev_features_t mtk_features_check(struct sk_buff *skb,
  		 * software before appending the tag, so ip_summed is no longer
  		 * CHECKSUM_PARTIAL by the time this driver sees it.
  		 */
