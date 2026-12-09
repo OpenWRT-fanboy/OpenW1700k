@@ -118,10 +118,10 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  MODULE_LICENSE("GPL and additional rights");
 --- a/drivers/gpu/drm/drm_of.c
 +++ b/drivers/gpu/drm/drm_of.c
-@@ -557,55 +557,3 @@ int drm_of_get_data_lanes_count_ep(const
+@@ -567,55 +567,3 @@
  	return ret;
  }
- EXPORT_SYMBOL_GPL(drm_of_get_data_lanes_count_ep);
+ EXPORT_SYMBOL_GPL(drm_of_get_data_lanes_count_remote);
 -
 -#if IS_ENABLED(CONFIG_DRM_MIPI_DSI)
 -
