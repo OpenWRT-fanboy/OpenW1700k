@@ -18,33 +18,22 @@ Signed-off-by: Heiner Kallweit <hkallweit1@gmail.com>
 Link: https://patch.msgid.link/e3d55162-210a-4fab-9abf-99c6954eee10@gmail.com
 Signed-off-by: Jakub Kicinski <kuba@kernel.org>
 ---
- MAINTAINERS                            |  1 +
- drivers/net/phy/realtek/realtek_main.c | 54 ++++++++++++++++++++++++++
- include/net/phy/realtek_phy.h          |  7 ++++
- 3 files changed, 62 insertions(+)
+ drivers/net/phy/realtek/realtek_main.c | 54 ++++++++++++++++++++++++++++++++++
+ include/net/phy/realtek_phy.h          |  7 ++++++
+ 2 files changed, 61 insertions(+)
  create mode 100644 include/net/phy/realtek_phy.h
 
---- a/MAINTAINERS
-+++ b/MAINTAINERS
-@@ -9313,6 +9313,7 @@ F:	include/linux/phy_link_topology.h
- F:	include/linux/phylib_stubs.h
- F:	include/linux/platform_data/mdio-bcm-unimac.h
- F:	include/linux/platform_data/mdio-gpio.h
-+F:	include/net/phy/
- F:	include/trace/events/mdio.h
- F:	include/uapi/linux/mdio.h
- F:	include/uapi/linux/mii.h
 --- a/drivers/net/phy/realtek/realtek_main.c
 +++ b/drivers/net/phy/realtek/realtek_main.c
-@@ -17,6 +17,7 @@
+@@ -19,6 +19,7 @@
  #include <linux/delay.h>
  #include <linux/clk.h>
  #include <linux/string_choices.h>
 +#include <net/phy/realtek_phy.h>
  
+ #include "../phylib.h"
  #include "realtek.h"
- 
-@@ -2100,6 +2101,45 @@ static irqreturn_t rtl8221b_handle_inter
+@@ -3106,6 +3107,45 @@ static irqreturn_t rtl8221b_handle_inter
  	return IRQ_HANDLED;
  }
  
@@ -73,7 +62,7 @@ Signed-off-by: Jakub Kicinski <kuba@kernel.org>
 +	if (!phydev->link)
 +		return 0;
 +
-+	val = rtlgen_read_vend2(phydev, RTL_VND2_PHYSR);
++	val = phy_read(phydev, RTL_PHYSR);
 +	if (val < 0)
 +		return val;
 +
@@ -87,10 +76,10 @@ Signed-off-by: Jakub Kicinski <kuba@kernel.org>
 +	return 0;
 +}
 +
- static struct phy_driver realtek_drvs[] = {
- 	{
- 		PHY_ID_MATCH_EXACT(0x00008201),
-@@ -2358,6 +2398,20 @@ static struct phy_driver realtek_drvs[]
+ static int rtl8365mb_config_mdix(struct phy_device *phydev)
+ {
+ 	u16 val;
+@@ -3420,6 +3460,20 @@ static struct phy_driver realtek_drvs[]
  		.suspend	= genphy_suspend,
  		.resume		= rtlgen_resume,
  		.read_page	= rtl821x_read_page,
