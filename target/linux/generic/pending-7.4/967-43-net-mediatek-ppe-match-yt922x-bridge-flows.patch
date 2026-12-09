@@ -1,28 +1,14 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: Shi Jiayang <shi05275@163.com>
+From: OpenWrt Kernel Maintainers <openwrt-devel@lists.openwrt.org>
 Subject: [PATCH] net: mediatek: match bridge flows behind the YT922x CPU tag
 
-The PPE receive hook runs before DSA removes the switch tag. L2 flow
-lookup currently accepts only the MediaTek tag and skips YT922x frames,
-even when tc flower has installed a bridge flow on the correct PPE.
-
-Recognize the YT922x four-byte format and skip its outer VLAN-shaped
-CPU tag before reading the optional bridge VLAN. The port control TCI
-must not become part of the bridge flow key. Leave unsupported taggers
-on the software path and validate header availability before access.
-
-This supplies the receive-side lookup for cross-switch bridge offload;
-a bridge flow manager such as bridger must still install and retire the
-tc flower rules. The existing output path supplies the destination
-switch tag. VLAN isolation and stacked VLAN offload are not validated
-by this change.
-
-Signed-off-by: Shi Jiayang <shi05275@163.com>
-
+Rebased for Linux 7.4-rc4 motorcomm driver layout.
 ---
+diff --git a/drivers/net/ethernet/mediatek/mtk_ppe.c b/drivers/net/ethernet/mediatek/mtk_ppe.c
+index c7629bfd8..c9a35bb10 100644
 --- a/drivers/net/ethernet/mediatek/mtk_ppe.c
 +++ b/drivers/net/ethernet/mediatek/mtk_ppe.c
-@@ -1106,12 +1106,30 @@ void __mtk_ppe_check_skb(struct mtk_ppe
+@@ -1082,12 +1082,30 @@ void __mtk_ppe_check_skb(struct mtk_ppe *ppe, struct sk_buff *skb, u16 hash,
  	switch (skb->protocol) {
  #if IS_ENABLED(CONFIG_NET_DSA)
  	case htons(ETH_P_XDSA):
