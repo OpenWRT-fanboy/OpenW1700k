@@ -10,23 +10,22 @@ DMABUF_HEAPS a tristate and build dma-heap.o and the heaps directory as
 in mainline, so that the core becomes dma-heap.ko and the system heap
 system_heap.ko when DMA-BUF is modular.
 
-The CMA heap is still a bool and is only offered with built-in heaps.
+The system and CMA heaps are already tristate in 7.4.
 TEE_DMABUF_HEAPS links tee.ko against the heaps core, so it needs the
 core built in or at the same level as TEE.
 
 Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 ---
- drivers/dma-buf/Kconfig       | 2 +-
- drivers/dma-buf/Makefile      | 5 ++---
- drivers/dma-buf/dma-heap.c    | 5 +++++
- drivers/dma-buf/heaps/Kconfig | 2 +-
- drivers/tee/Kconfig           | 2 +-
- 5 files changed, 10 insertions(+), 6 deletions(-)
+ drivers/dma-buf/Kconfig    | 2 +-
+ drivers/dma-buf/Makefile   | 2 +-
+ drivers/dma-buf/dma-heap.c | 5 +++++
+ drivers/tee/Kconfig       | 2 +-
+ 4 files changed, 8 insertions(+), 3 deletions(-)
 
 --- a/drivers/dma-buf/Kconfig
 +++ b/drivers/dma-buf/Kconfig
-@@ -67,7 +67,7 @@ config DMABUF_SELFTESTS
- 	depends on DMA_SHARED_BUFFER
+@@ -58,7 +58,7 @@
+ 	   Enable kunit tests for DMA-BUF
  
  menuconfig DMABUF_HEAPS
 -	bool "DMA-BUF Userland Memory Heaps"
@@ -36,29 +35,26 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	  Choose this option to enable the DMA-BUF userland memory heaps.
 --- a/drivers/dma-buf/Makefile
 +++ b/drivers/dma-buf/Makefile
-@@ -3,9 +3,8 @@ obj-$(CONFIG_DMA_SHARED_BUFFER) := dma-s
+@@ -3,7 +3,7 @@
  
  dma-buf-objs-y := dma-buf.o dma-fence.o dma-fence-array.o dma-fence-chain.o \
- 	 dma-fence-unwrap.o dma-resv.o
+ 	 dma-fence-unwrap.o dma-resv.o dma-buf-mapping.o dma-buf-io.o
 -dma-buf-objs-$(CONFIG_DMABUF_HEAPS)	+= dma-heap.o
--dma-buf-objs-$(CONFIG_DMABUF_HEAPS_SYSTEM)	+= heaps/system_heap.o
--dma-buf-objs-$(CONFIG_DMABUF_HEAPS_CMA)	+= heaps/cma_heap.o
-+obj-$(CONFIG_DMABUF_HEAPS)	+= dma-heap.o
-+obj-$(CONFIG_DMABUF_HEAPS)	+= heaps/
++obj-$(CONFIG_DMABUF_HEAPS)		+= dma-heap.o
+ obj-$(CONFIG_DMABUF_HEAPS)		+= heaps/
  ifneq ($(CONFIG_SYNC_FILE),)
  dma-buf-objs-y				+= sync_file.o
- endif
 --- a/drivers/dma-buf/dma-heap.c
 +++ b/drivers/dma-buf/dma-heap.c
-@@ -13,6 +13,7 @@
- #include <linux/err.h>
+@@ -14,6 +14,7 @@
  #include <linux/export.h>
  #include <linux/list.h>
+ #include <linux/minmax.h>
 +#include <linux/module.h>
  #include <linux/nospec.h>
  #include <linux/syscalls.h>
  #include <linux/uaccess.h>
-@@ -331,3 +332,7 @@ static int dma_heap_init(void)
+@@ -338,3 +339,7 @@
  	return 0;
  }
  subsys_initcall(dma_heap_init);
@@ -66,17 +62,6 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +MODULE_DESCRIPTION("DMA-BUF userland memory heaps");
 +MODULE_LICENSE("GPL");
 +MODULE_IMPORT_NS("DMA_BUF");
---- a/drivers/dma-buf/heaps/Kconfig
-+++ b/drivers/dma-buf/heaps/Kconfig
-@@ -7,7 +7,7 @@ config DMABUF_HEAPS_SYSTEM
- 
- config DMABUF_HEAPS_CMA
- 	bool "DMA-BUF CMA Heap"
--	depends on DMABUF_HEAPS && DMA_CMA
-+	depends on DMABUF_HEAPS=y && DMA_CMA
- 	help
- 	  Choose this option to enable dma-buf CMA heap. This heap is backed
- 	  by the Contiguous Memory Allocator (CMA). If your system has these
 --- a/drivers/tee/Kconfig
 +++ b/drivers/tee/Kconfig
 @@ -14,7 +14,7 @@ if TEE

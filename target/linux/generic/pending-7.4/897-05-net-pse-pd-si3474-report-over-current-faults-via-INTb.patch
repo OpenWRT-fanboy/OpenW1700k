@@ -271,9 +271,9 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  static const struct pse_controller_ops si3474_ops = {
  	.setup_pi_matrix = si3474_setup_pi_matrix,
  	.pi_enable = si3474_pi_enable,
-@@ -559,7 +727,10 @@ static int si3474_i2c_probe(struct i2c_c
- 		return ret;
- 	}
+@@ -558,7 +726,10 @@ static int si3474_i2c_probe(struct i2c_c
+ 		return dev_err_probe(dev, ret,
+ 				     "Failed to register PSE controller\n");
  
 -	return 0;
 +	if (client->irq <= 0)
