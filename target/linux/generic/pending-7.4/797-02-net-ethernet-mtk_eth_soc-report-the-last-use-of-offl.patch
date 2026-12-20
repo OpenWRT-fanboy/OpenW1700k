@@ -16,7 +16,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
 
 --- a/drivers/net/ethernet/mediatek/mtk_eth_soc.h
 +++ b/drivers/net/ethernet/mediatek/mtk_eth_soc.h
-@@ -1578,6 +1578,9 @@ int mtk_eth_setup_tc(struct net_device *
+@@ -1578,6 +1578,9 @@
  		     void *type_data);
  void mtk_flow_offload_unbind_wcid(struct mtk_eth *eth, int wed_index, u16 wcid,
  				  struct mtk_flow_match *match);
@@ -28,7 +28,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
  void mtk_flow_offload_cleanup(struct mtk_eth *eth, struct list_head *list);
 --- a/drivers/net/ethernet/mediatek/mtk_ppe.c
 +++ b/drivers/net/ethernet/mediatek/mtk_ppe.c
-@@ -1136,6 +1136,52 @@ out:
+@@ -1136,6 +1136,52 @@
  	spin_unlock_bh(&ppe_lock);
  }
  
@@ -83,7 +83,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
  	if (!ppe)
 --- a/drivers/net/ethernet/mediatek/mtk_ppe.h
 +++ b/drivers/net/ethernet/mediatek/mtk_ppe.h
-@@ -424,6 +424,8 @@ int mtk_foe_entry_commit(struct mtk_ppe
+@@ -424,6 +424,8 @@
  void mtk_foe_entry_clear(struct mtk_ppe *ppe, struct mtk_flow_entry *entry);
  void mtk_foe_entry_unbind(struct mtk_ppe *ppe, struct mtk_flow_entry *entry,
  			  bool rx, const struct mtk_flow_match *match);
@@ -94,7 +94,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
  			     int *idle);
 --- a/drivers/net/ethernet/mediatek/mtk_ppe_offload.c
 +++ b/drivers/net/ethernet/mediatek/mtk_ppe_offload.c
-@@ -705,6 +705,42 @@ void mtk_flow_offload_unbind_wcid(struct
+@@ -709,6 +709,42 @@
  				   mtk_flow_entry_unbind_cb, match);
  }
  
@@ -139,7 +139,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
  {
 --- a/drivers/net/ethernet/mediatek/mtk_wed.c
 +++ b/drivers/net/ethernet/mediatek/mtk_wed.c
-@@ -2031,6 +2031,21 @@ mtk_wed_flow_flush(struct mtk_wed_device
+@@ -2030,6 +2030,21 @@
  	mtk_flow_offload_unbind_wcid(dev->hw->eth, dev->hw->index, wcid, &m);
  }
  
@@ -161,7 +161,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
  static void
  mtk_wed_configure_irq(struct mtk_wed_device *dev, u32 irq_mask)
  {
-@@ -2869,6 +2884,7 @@ void mtk_wed_add_hw(struct device_node *
+@@ -2868,6 +2883,7 @@
  		.msdu_pg_rx_ring_setup = mtk_wed_msdu_pg_rx_ring_setup,
  		.ind_rx_ring_setup = mtk_wed_ind_rx_ring_setup,
  		.flow_flush = mtk_wed_flow_flush,
@@ -171,7 +171,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
  	struct platform_device *pdev;
 --- a/include/linux/soc/mediatek/mtk_wed.h
 +++ b/include/linux/soc/mediatek/mtk_wed.h
-@@ -233,6 +233,10 @@ struct mtk_wed_ops {
+@@ -233,6 +233,10 @@
  			   bool (*match)(const struct cfg80211_flow_info *info,
  					 bool rx, const void *arg),
  			   const void *arg);
@@ -182,7 +182,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
  };
  
  extern const struct mtk_wed_ops __rcu *mtk_soc_wed_ops;
-@@ -314,6 +318,8 @@ static inline bool mtk_wed_is_amsdu_supp
+@@ -314,6 +318,8 @@
  	(_dev)->ops->ind_rx_ring_setup(_dev, _regs)
  #define mtk_wed_device_flow_flush(_dev, _wcid, _match, _arg) \
  	(_dev)->ops->flow_flush(_dev, _wcid, _match, _arg)
@@ -191,7 +191,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
  
  #else
  static inline bool mtk_wed_device_active(struct mtk_wed_device *dev)
-@@ -341,6 +347,8 @@ static inline bool mtk_wed_device_active
+@@ -341,6 +347,8 @@
  #define mtk_wed_device_ind_rx_ring_setup(_dev, _regs) -ENODEV
  #define mtk_wed_device_flow_flush(_dev, _wcid, _match, _arg) \
  	do { (void)(_match); (void)(_arg); } while (0)

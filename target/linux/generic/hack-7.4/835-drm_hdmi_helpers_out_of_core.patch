@@ -15,25 +15,25 @@ stay in drm_edid.c and are exported to drm_display_helper only.
 
 Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 ---
- Documentation/gpu/drm-kms-helpers.rst     |   6 +
- drivers/gpu/drm/Kconfig                   |   1 -
- drivers/gpu/drm/bridge/Kconfig            |   9 +
- drivers/gpu/drm/bridge/analogix/Kconfig   |   1 +
- drivers/gpu/drm/display/Kconfig           |   1 +
- drivers/gpu/drm/display/drm_hdmi_helper.c | 293 +++++++++++++++++++++
- drivers/gpu/drm/drm_crtc_internal.h       |   4 +
- drivers/gpu/drm/drm_edid.c                | 300 +---------------------
- drivers/gpu/drm/exynos/Kconfig            |   3 +-
- drivers/gpu/drm/loongson/Kconfig          |   2 +
- drivers/gpu/drm/mediatek/Kconfig          |   1 +
- drivers/gpu/drm/omapdrm/Kconfig           |   1 +
- drivers/gpu/drm/radeon/Kconfig            |   1 +
- drivers/gpu/drm/sti/Kconfig               |   2 +
- 14 files changed, 329 insertions(+), 296 deletions(-)
+ Documentation/gpu/drm-kms-helpers.rst     |    6 +
+ drivers/gpu/drm/Kconfig                   |    1 
+ drivers/gpu/drm/bridge/Kconfig            |    7 +
+ drivers/gpu/drm/bridge/analogix/Kconfig   |    1 
+ drivers/gpu/drm/display/Kconfig           |    1 
+ drivers/gpu/drm/display/drm_hdmi_helper.c |  293 ++++++++++++++++++++++++++++
+ drivers/gpu/drm/drm_crtc_internal.h       |    4 
+ drivers/gpu/drm/drm_edid.c                |  300 +----------------------------
+ drivers/gpu/drm/exynos/Kconfig            |    3 
+ drivers/gpu/drm/loongson/Kconfig          |    2 
+ drivers/gpu/drm/mediatek/Kconfig          |    1 
+ drivers/gpu/drm/omapdrm/Kconfig           |    1 
+ drivers/gpu/drm/radeon/Kconfig            |    1 
+ drivers/gpu/drm/sti/Kconfig               |    2 
+ 14 files changed, 327 insertions(+), 296 deletions(-)
 
 --- a/Documentation/gpu/drm-kms-helpers.rst
 +++ b/Documentation/gpu/drm-kms-helpers.rst
-@@ -260,6 +260,12 @@ Functions Reference
+@@ -265,6 +265,12 @@
  .. kernel-doc:: drivers/gpu/drm/display/drm_hdmi_state_helper.c
     :export:
  
@@ -48,7 +48,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
 --- a/drivers/gpu/drm/Kconfig
 +++ b/drivers/gpu/drm/Kconfig
-@@ -9,7 +9,6 @@ menuconfig DRM
+@@ -9,7 +9,6 @@
  	tristate "Direct Rendering Manager (XFree86 4.1.0 and higher DRI support)"
  	depends on (AGP || AGP=n) && !EMULATED_CMPXCHG && HAS_DMA
  	select DRM_PANEL_ORIENTATION_QUIRKS
@@ -58,7 +58,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	select SYNC_FILE
 --- a/drivers/gpu/drm/bridge/Kconfig
 +++ b/drivers/gpu/drm/bridge/Kconfig
-@@ -95,6 +95,8 @@ config DRM_I2C_NXP_TDA998X
+@@ -94,6 +94,8 @@
  	tristate "NXP Semiconductors TDA998X HDMI encoder"
  	default m if DRM_TILCDC
  	select CEC_CORE if CEC_NOTIFIER
@@ -67,7 +67,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	select DRM_KMS_HELPER
  	select SND_SOC_HDMI_CODEC if SND_SOC
  	help
-@@ -116,6 +118,7 @@ config DRM_ITE_IT6505
+@@ -122,6 +124,7 @@
  	depends on OF
  	select DRM_DISPLAY_DP_HELPER
  	select DRM_DISPLAY_HDCP_HELPER
@@ -75,16 +75,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	select DRM_DISPLAY_HELPER
  	select DRM_DISPLAY_DP_AUX_BUS
  	select DRM_KMS_HELPER
-@@ -187,6 +190,8 @@ config DRM_LONTIUM_LT9611UXC
- config DRM_ITE_IT66121
- 	tristate "ITE IT66121 HDMI bridge"
- 	depends on OF
-+	select DRM_DISPLAY_HDMI_HELPER
-+	select DRM_DISPLAY_HELPER
- 	select DRM_KMS_HELPER
- 	select REGMAP_I2C
- 	help
-@@ -284,6 +289,8 @@ config DRM_SAMSUNG_DSIM
+@@ -312,6 +315,8 @@
  config DRM_SIL_SII8620
  	tristate "Silicon Image SII8620 HDMI/MHL bridge"
  	depends on OF
@@ -93,7 +84,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	select DRM_KMS_HELPER
  	select EXTCON
  	depends on RC_CORE || !RC_CORE
-@@ -293,6 +300,8 @@ config DRM_SIL_SII8620
+@@ -321,6 +326,8 @@
  config DRM_SII902X
  	tristate "Silicon Image sii902x RGB/HDMI bridge"
  	depends on OF
@@ -104,8 +95,8 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	select I2C_MUX
 --- a/drivers/gpu/drm/bridge/analogix/Kconfig
 +++ b/drivers/gpu/drm/bridge/analogix/Kconfig
-@@ -17,6 +17,7 @@ config DRM_ANALOGIX_ANX78XX
- 	tristate "Analogix ANX78XX bridge"
+@@ -19,6 +19,7 @@
+ 	depends on OF
  	select DRM_ANALOGIX_DP
  	select DRM_DISPLAY_DP_HELPER
 +	select DRM_DISPLAY_HDMI_HELPER
@@ -114,7 +105,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	select REGMAP_I2C
 --- a/drivers/gpu/drm/display/Kconfig
 +++ b/drivers/gpu/drm/display/Kconfig
-@@ -95,6 +95,7 @@ config DRM_DISPLAY_HDMI_CEC_NOTIFIER_HEL
+@@ -95,6 +95,7 @@
  
  config DRM_DISPLAY_HDMI_HELPER
  	bool
@@ -124,16 +115,16 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
 --- a/drivers/gpu/drm/display/drm_hdmi_helper.c
 +++ b/drivers/gpu/drm/display/drm_hdmi_helper.c
-@@ -10,6 +10,8 @@
+@@ -16,6 +16,8 @@
  #include <drm/drm_print.h>
  #include <drm/drm_property.h>
  
 +#include "../drm_crtc_internal.h"
 +
- static inline bool is_eotf_supported(u8 output_eotf, u8 sink_eotf)
- {
- 	return sink_eotf & BIT(output_eotf);
-@@ -197,6 +199,297 @@ void drm_hdmi_avi_infoframe_content_type
+ #define DRM_HDMI_SCDC_SOURCE_VERSION	1
+ #define DRM_HDMI_SCDC_POLL_DELAY_MS	1000
+ 
+@@ -206,6 +208,297 @@
  }
  EXPORT_SYMBOL(drm_hdmi_avi_infoframe_content_type);
  
@@ -147,7 +138,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +		return true;
 +
 +	return connector->display_info.hdmi.scdc.supported ||
-+		connector->display_info.color_formats & DRM_COLOR_FORMAT_YCBCR420;
++		connector->display_info.color_formats & BIT(DRM_OUTPUT_COLOR_FORMAT_YCBCR420);
 +}
 +
 +static u8 drm_mode_hdmi_vic(const struct drm_connector *connector,
@@ -433,15 +424,15 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
   * @mode: Display mode to compute the clock for
 --- a/drivers/gpu/drm/drm_crtc_internal.h
 +++ b/drivers/gpu/drm/drm_crtc_internal.h
-@@ -42,6 +42,7 @@ enum drm_color_encoding;
+@@ -42,6 +42,7 @@
  enum drm_color_range;
  enum drm_connector_force;
  enum drm_mode_status;
 +enum hdmi_picture_aspect;
  
  struct cea_sad;
- struct drm_atomic_state;
-@@ -303,6 +304,9 @@ void drm_edid_cta_sad_get(const struct c
+ struct drm_atomic_commit;
+@@ -304,6 +305,9 @@
  void drm_edid_cta_sad_set(struct cea_sad *cta_sad, const u8 *sad);
  ssize_t drm_edid_connector_property_show(struct drm_connector *connector,
  					 char *buf, loff_t off, size_t count);
@@ -453,7 +444,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  #ifdef CONFIG_DRM_LOAD_EDID_FIRMWARE
 --- a/drivers/gpu/drm/drm_edid.c
 +++ b/drivers/gpu/drm/drm_edid.c
-@@ -4399,7 +4399,7 @@ static bool drm_valid_cea_vic(u8 vic)
+@@ -4454,7 +4454,7 @@
  	return cea_mode_for_vic(vic) != NULL;
  }
  
@@ -462,7 +453,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  {
  	const struct drm_display_mode *mode = cea_mode_for_vic(video_code);
  
-@@ -4408,11 +4408,13 @@ static enum hdmi_picture_aspect drm_get_
+@@ -4463,11 +4463,13 @@
  
  	return HDMI_PICTURE_ASPECT_NONE;
  }
@@ -477,7 +468,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  /*
   * Calculate the alternate clock for HDMI modes (those from the HDMI vendor
-@@ -4463,7 +4465,7 @@ static u8 drm_match_hdmi_mode_clock_tole
+@@ -4518,7 +4520,7 @@
   *
   * Returns the HDMI Video ID (VIC) of the mode or 0 if it isn't one.
   */
@@ -486,7 +477,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  {
  	unsigned int match_flags = DRM_MODE_MATCH_TIMINGS | DRM_MODE_MATCH_FLAGS;
  	u8 vic;
-@@ -4489,6 +4491,7 @@ static u8 drm_match_hdmi_mode(const stru
+@@ -4544,6 +4546,7 @@
  	}
  	return 0;
  }
@@ -494,7 +485,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  static bool drm_valid_hdmi_vic(u8 vic)
  {
-@@ -6057,22 +6060,6 @@ static void update_cta_y420cmdb(struct d
+@@ -6119,22 +6122,6 @@
  	}
  }
  
@@ -517,7 +508,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  /* CTA-861-H YCbCr 4:2:0 Video Data Block (CTA Y420VDB) */
  static void parse_cta_y420vdb(struct drm_connector *connector,
  			      const struct cea_db *db)
-@@ -7216,281 +7203,6 @@ int drm_add_modes_noedid(struct drm_conn
+@@ -7487,281 +7474,6 @@
  }
  EXPORT_SYMBOL(drm_add_modes_noedid);
  
@@ -531,7 +522,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 -		return true;
 -
 -	return connector->display_info.hdmi.scdc.supported ||
--		connector->display_info.color_formats & DRM_COLOR_FORMAT_YCBCR420;
+-		connector->display_info.color_formats & BIT(DRM_OUTPUT_COLOR_FORMAT_YCBCR420);
 -}
 -
 -static u8 drm_mode_hdmi_vic(const struct drm_connector *connector,
@@ -801,7 +792,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  {
 --- a/drivers/gpu/drm/exynos/Kconfig
 +++ b/drivers/gpu/drm/exynos/Kconfig
-@@ -5,7 +5,7 @@ config DRM_EXYNOS
+@@ -5,7 +5,7 @@
  	depends on ARCH_S3C64XX || ARCH_S5PV210 || ARCH_EXYNOS || COMPILE_TEST
  	depends on MMU
  	select DRM_CLIENT_SELECTION
@@ -810,7 +801,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	select DRM_KMS_HELPER
  	select VIDEOMODE_HELPERS
  	select FB_DMAMEM_HELPERS if DRM_FBDEV_EMULATION
-@@ -80,6 +80,7 @@ config DRM_EXYNOS_HDMI
+@@ -83,6 +83,7 @@
  	bool "HDMI"
  	depends on DRM_EXYNOS_MIXER || DRM_EXYNOS5433_DECON
  	select CEC_CORE if CEC_NOTIFIER
@@ -820,7 +811,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
 --- a/drivers/gpu/drm/loongson/Kconfig
 +++ b/drivers/gpu/drm/loongson/Kconfig
-@@ -5,6 +5,8 @@ config DRM_LOONGSON
+@@ -5,6 +5,8 @@
  	depends on DRM && PCI
  	depends on LOONGARCH || MIPS || COMPILE_TEST
  	select DRM_CLIENT_SELECTION
@@ -831,7 +822,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	select DRM_TTM_HELPER
 --- a/drivers/gpu/drm/mediatek/Kconfig
 +++ b/drivers/gpu/drm/mediatek/Kconfig
-@@ -27,6 +27,7 @@ config DRM_MEDIATEK_DP
+@@ -27,6 +27,7 @@
  	select DRM_DISPLAY_HELPER
  	select DRM_DISPLAY_DP_HELPER
  	select DRM_DISPLAY_DP_AUX_BUS
@@ -841,7 +832,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
 --- a/drivers/gpu/drm/omapdrm/Kconfig
 +++ b/drivers/gpu/drm/omapdrm/Kconfig
-@@ -59,6 +59,7 @@ config OMAP2_DSS_VENC
+@@ -59,6 +59,7 @@
  
  config OMAP2_DSS_HDMI_COMMON
  	bool
@@ -851,7 +842,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	bool "HDMI support for OMAP4"
 --- a/drivers/gpu/drm/radeon/Kconfig
 +++ b/drivers/gpu/drm/radeon/Kconfig
-@@ -7,6 +7,7 @@ config DRM_RADEON
+@@ -7,6 +7,7 @@
  	select FW_LOADER
  	select DRM_CLIENT_SELECTION
  	select DRM_DISPLAY_DP_HELPER
@@ -861,7 +852,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	select DRM_SUBALLOC_HELPER
 --- a/drivers/gpu/drm/sti/Kconfig
 +++ b/drivers/gpu/drm/sti/Kconfig
-@@ -4,6 +4,8 @@ config DRM_STI
+@@ -4,6 +4,8 @@
  	depends on OF && DRM && (ARCH_STI || COMPILE_TEST)
  	select RESET_CONTROLLER
  	select DRM_CLIENT_SELECTION

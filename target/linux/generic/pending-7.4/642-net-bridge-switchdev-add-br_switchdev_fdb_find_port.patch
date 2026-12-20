@@ -11,13 +11,11 @@ A switchdev driver that handles FDB events from a workqueue cannot take
 RTNL for br_fdb_find_port(), and has to ignore the entries whose
 deletion it will not be notified of.
 
-[ 6.18 has no br_fdb_dst_port(); read f->dst with READ_ONCE() as
-  br_fdb_find_port() does ]
 Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
 ---
 --- a/include/linux/if_bridge.h
 +++ b/include/linux/if_bridge.h
-@@ -201,6 +201,19 @@ static inline int br_mst_get_state(const
+@@ -201,6 +201,19 @@
  }
  #endif
  
@@ -39,7 +37,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
  				    const unsigned char *addr,
 --- a/net/bridge/br_switchdev.c
 +++ b/net/bridge/br_switchdev.c
-@@ -141,14 +141,10 @@ static void br_switchdev_fdb_populate(st
+@@ -141,14 +141,10 @@
  	item->info.ctx = ctx;
  }
  
@@ -56,7 +54,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
  
  	/* Entries with these flags were created using ndm_state == NUD_REACHABLE,
  	 * ndm_flags == NTF_MASTER( | NTF_STICKY), ext_flags == 0 by something
-@@ -156,9 +152,58 @@ br_switchdev_fdb_notify(struct net_bridg
+@@ -156,9 +152,58 @@
  	 * Drivers don't know how to deal with these, so don't notify them to
  	 * avoid confusing them.
  	 */
@@ -102,7 +100,7 @@ Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
 +	    !test_bit(BR_FDB_ADDED_BY_USER, &f->flags))
 +		return NULL;
 +
-+	p = READ_ONCE(f->dst);
++	p = br_fdb_dst_port(f);
 +
 +	return p ? p->dev : NULL;
 +}
