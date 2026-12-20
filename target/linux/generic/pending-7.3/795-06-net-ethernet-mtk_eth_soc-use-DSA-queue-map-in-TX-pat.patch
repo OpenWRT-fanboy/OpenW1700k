@@ -62,7 +62,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  
  	return NOTIFY_DONE;
  }
-@@ -5046,12 +5051,17 @@ static u16 mtk_select_queue(struct net_d
+@@ -5063,12 +5068,17 @@ static u16 mtk_select_queue(struct net_d
  			    struct net_device *sb_dev)
  {
  	struct mtk_mac *mac = netdev_priv(dev);

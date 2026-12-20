@@ -25,7 +25,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 
 --- a/drivers/crypto/marvell/cesa/cesa.c
 +++ b/drivers/crypto/marvell/cesa/cesa.c
-@@ -420,6 +420,13 @@ static void mv_cesa_release_sram(void *d
+@@ -415,6 +415,13 @@ static void mv_cesa_release_sram(void *d
  				   cesa->sram_size, DMA_BIDIRECTIONAL, 0);
  }
  
@@ -39,7 +39,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  static int mv_cesa_probe(struct platform_device *pdev)
  {
  	const struct mv_cesa_caps *caps = &orion_caps;
-@@ -532,7 +539,16 @@ static int mv_cesa_probe(struct platform
+@@ -519,7 +526,16 @@ static int mv_cesa_probe(struct platform
  
  		/* Set affinity */
  		cpu = cpumask_local_spread(engine->id, NUMA_NO_NODE);

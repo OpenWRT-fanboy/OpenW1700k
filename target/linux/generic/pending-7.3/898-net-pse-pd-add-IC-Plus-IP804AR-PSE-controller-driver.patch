@@ -17,7 +17,7 @@ its interrupt line is not wired on known boards. Ports are described
 through pse-pis and left off at probe; enabling them is up to userspace.
 Port LEDs are driven by the chip itself.
 
-The event reporting relies on devm_pse_poll_helper(), which is pending
+The event reporting relies on pse_poll_helper(), which is pending
 upstream and carried in this tree as the 897 series.
 
 Signed-off-by: Carlo Szelinsky <github@szelinsky.de>
@@ -155,7 +155,7 @@ Signed-off-by: Carlo Szelinsky <github@szelinsky.de>
 +    };
 --- a/drivers/net/pse-pd/Kconfig
 +++ b/drivers/net/pse-pd/Kconfig
-@@ -52,4 +52,15 @@ config PSE_TPS23881
+@@ -80,4 +80,15 @@ config PSE_TPS23881
  
  	  To compile this driver as a module, choose M here: the
  	  module will be called tps23881.
@@ -173,7 +173,7 @@ Signed-off-by: Carlo Szelinsky <github@szelinsky.de>
  endif
 --- a/drivers/net/pse-pd/Makefile
 +++ b/drivers/net/pse-pd/Makefile
-@@ -7,3 +7,4 @@ obj-$(CONFIG_PSE_REGULATOR) += pse_regul
+@@ -10,3 +10,4 @@ obj-$(CONFIG_PSE_REGULATOR) += pse_regul
  obj-$(CONFIG_PSE_PD692X0) += pd692x0.o
  obj-$(CONFIG_PSE_SI3474) += si3474.o
  obj-$(CONFIG_PSE_TPS23881) += tps23881.o
@@ -958,7 +958,7 @@ Signed-off-by: Carlo Szelinsky <github@szelinsky.de>
 +				 &priv->pcdev.poll_interval_ms);
 +
 +	/* Must precede registration, which arms the poll work */
-+	ret = devm_pse_poll_helper(&priv->pcdev, &ip804_poll_desc);
++	ret = pse_poll_helper(&priv->pcdev, &ip804_poll_desc);
 +	if (ret)
 +		return dev_err_probe(dev, ret, "failed to setup polling\n");
 +
