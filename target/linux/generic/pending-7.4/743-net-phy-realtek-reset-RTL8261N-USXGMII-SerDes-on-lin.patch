@@ -49,7 +49,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  int rtl822x_hwmon_init(struct phy_device *phydev);
 --- a/drivers/net/phy/realtek/realtek_main.c
 +++ b/drivers/net/phy/realtek/realtek_main.c
-@@ -319,6 +319,17 @@ struct rtl8261x_fw_entry {
+@@ -372,6 +372,17 @@
  #define   RTL826X_VEND1_SERDES_GLOBAL_CFG_HSI_INV	BIT(6)
  #define   RTL826X_VEND1_SERDES_GLOBAL_CFG_HSO_INV	BIT(7)
  
@@ -67,7 +67,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  #define RTL826X_VEND1_PKG_MODEL			0x103
  #define   RTL826X_VEND1_PKG_MODEL_8251		0x8251
  #define   RTL826X_VEND1_PKG_MODEL_8254		0x8254
-@@ -3283,6 +3294,70 @@ static int rtl826x_patch_db_init(struct
+@@ -3762,6 +3773,70 @@
  		return rtl8264b_phy_patch_db_init(phydev);
  }
  
@@ -124,7 +124,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +	}
 +
 +	priv->sds_retries = 0;
-+	mod_delayed_work(system_wq, &priv->sds_work,
++	mod_delayed_work(system_dfl_wq, &priv->sds_work,
 +			 msecs_to_jiffies(RTL826X_SDS_POLL_MS));
 +}
 +
@@ -138,7 +138,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  static int rtl826x_probe(struct phy_device *phydev)
  {
  	struct device *dev = &phydev->mdio.dev;
-@@ -3294,8 +3369,14 @@ static int rtl826x_probe(struct phy_devi
+@@ -3773,8 +3848,14 @@
  		return -ENOMEM;
  
  	priv->enable_pma_low_power = device_property_read_bool(dev, "realtek,enable-pma-low-power");
@@ -153,7 +153,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	if (!priv->enable_pma_low_power)
  		phydev_warn(phydev, "PMA low-power suspend disabled\n");
  
-@@ -4144,6 +4225,7 @@ static struct phy_driver realtek_drvs[]
+@@ -4634,6 +4715,7 @@
  	}, {
  		.name           = "RTL8261BE 10Gbps PHY",
  		.config_init    = rtl826x_config_init,
@@ -161,7 +161,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		.probe          = rtl826x_probe,
  		.get_features   = rtl826x_get_features,
  		.suspend        = rtl826x_suspend,
-@@ -4161,6 +4243,7 @@ static struct phy_driver realtek_drvs[]
+@@ -4651,6 +4733,7 @@
  	}, {
  		.name           = "RTL8261N 10Gbps PHY",
  		.config_init    = rtl826x_config_init,
@@ -171,7 +171,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  		.suspend        = rtl826x_suspend,
 --- a/drivers/net/phy/realtek/phy_patch_rtl826x.c
 +++ b/drivers/net/phy/realtek/phy_patch_rtl826x.c
-@@ -70,7 +70,7 @@ static int rtl826x_phy_patch_wait(struct
+@@ -70,7 +70,7 @@
  	return 0;
  }
  
@@ -180,7 +180,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  {
  	u32 sds_addr = 0x8000 + (sds_reg << 6) + sds_page;
  	int ret;
-@@ -86,8 +86,8 @@ static int rtl826x_phy_patch_sds_get(str
+@@ -86,8 +86,8 @@
  	return phy_read_mmd(phydev, MDIO_MMD_VEND1, 0x142);
  }
  

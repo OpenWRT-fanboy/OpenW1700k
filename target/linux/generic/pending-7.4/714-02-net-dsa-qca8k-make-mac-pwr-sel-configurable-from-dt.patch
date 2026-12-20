@@ -46,7 +46,7 @@ Signed-off-by: Guilherme Cardoso <luminoso@gmail.com>
 
 --- a/drivers/net/dsa/qca/qca8k-8xxx.c
 +++ b/drivers/net/dsa/qca/qca8k-8xxx.c
-@@ -1066,17 +1066,21 @@ qca8k_setup_mac_pwr_sel(struct qca8k_pri
+@@ -1078,17 +1078,21 @@
  	u32 mask = 0;
  	int ret = 0;
  

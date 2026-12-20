@@ -32,7 +32,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
 
 --- a/drivers/net/ethernet/mediatek/mtk_wed.c
 +++ b/drivers/net/ethernet/mediatek/mtk_wed.c
-@@ -881,9 +881,11 @@ mtk_wed_hwrro_free_buffer(struct mtk_wed
+@@ -880,9 +880,11 @@
  
  	dma_free_coherent(dev->hw->dev, dev->hw_rro.size * sizeof(*desc),
  			  desc, dev->hw_rro.desc_phys);
@@ -44,7 +44,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  }
  
  static void
-@@ -897,6 +899,7 @@ mtk_wed_free_rx_buffer(struct mtk_wed_de
+@@ -896,6 +898,7 @@
  	dev->wlan.release_rx_buf(dev);
  	dma_free_coherent(dev->hw->dev, dev->rx_buf_ring.size * sizeof(*desc),
  			  desc, dev->rx_buf_ring.desc_phys);
@@ -52,7 +52,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  
  	mtk_wed_hwrro_free_buffer(dev);
  }
-@@ -1723,7 +1726,6 @@ mtk_wed_rx_reset(struct mtk_wed_device *
+@@ -1722,7 +1725,6 @@
  				   false);
  	}
  	mtk_wed_free_rx_buffer(dev);

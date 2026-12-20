@@ -1,4 +1,3 @@
-From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Daniel Golle <daniel@makrotopia.org>
 Date: Mon, 5 Jan 2026 17:55:02 +0000
 Subject: [PATCH] net: phy: realtek: rate-adapter in C22 mode
@@ -12,7 +11,7 @@ interface mode if the PHY is connected using Clause-45 MDIO.
 Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 --- a/drivers/net/phy/realtek/realtek_main.c
 +++ b/drivers/net/phy/realtek/realtek_main.c
-@@ -1805,7 +1805,7 @@ static int rtl822x_set_serdes_option_mod
+@@ -2126,7 +2126,7 @@
  		return 0;
  
  	/* determine SerDes option mode */
