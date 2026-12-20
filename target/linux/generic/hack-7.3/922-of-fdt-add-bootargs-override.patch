@@ -20,7 +20,7 @@ Signed-off-by: Josef Schlehofer <pepe.schlehofer@gmail.com>
 
 --- a/drivers/of/fdt.c
 +++ b/drivers/of/fdt.c
-@@ -1119,6 +1119,13 @@ int __init early_init_dt_scan_chosen(cha
+@@ -1127,6 +1127,13 @@ int __init early_init_dt_scan_chosen(cha
  	p = of_get_flat_dt_prop(node, "bootargs-append", &l);
  	if (p != NULL && l > 0)
  		strlcat(cmdline, p, COMMAND_LINE_SIZE);

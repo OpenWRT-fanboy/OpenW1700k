@@ -211,7 +211,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  }
  
  static inline int mv_cesa_ahash_cra_init(struct crypto_tfm *tfm)
-@@ -1243,10 +1315,14 @@ free_ahash:
+@@ -1242,10 +1314,14 @@ free_ahash:
  	return ret;
  }
  
@@ -227,7 +227,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  	ctx->base.ops = &mv_cesa_ahash_req_ops;
  
  	crypto_ahash_set_reqsize(__crypto_ahash_cast(tfm),
-@@ -1254,6 +1330,28 @@ static int mv_cesa_ahmac_cra_init(struct
+@@ -1253,6 +1329,28 @@ static int mv_cesa_ahmac_cra_init(struct
  	return 0;
  }
  
@@ -256,7 +256,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  static int mv_cesa_ahmac_md5_init(struct ahash_request *req)
  {
  	struct mv_cesa_hmac_ctx *ctx = crypto_tfm_ctx(req->base.tfm);
-@@ -1319,7 +1417,8 @@ struct ahash_alg mv_ahmac_md5_alg = {
+@@ -1318,7 +1416,8 @@ struct ahash_alg mv_ahmac_md5_alg = {
  				     CRYPTO_ALG_KERN_DRIVER_ONLY,
  			.cra_blocksize = MD5_HMAC_BLOCK_SIZE,
  			.cra_ctxsize = sizeof(struct mv_cesa_hmac_ctx),
@@ -266,7 +266,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  			.cra_module = THIS_MODULE,
  		}
  	}
-@@ -1390,7 +1489,8 @@ struct ahash_alg mv_ahmac_sha1_alg = {
+@@ -1389,7 +1488,8 @@ struct ahash_alg mv_ahmac_sha1_alg = {
  				     CRYPTO_ALG_KERN_DRIVER_ONLY,
  			.cra_blocksize = SHA1_BLOCK_SIZE,
  			.cra_ctxsize = sizeof(struct mv_cesa_hmac_ctx),
@@ -276,7 +276,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
  			.cra_module = THIS_MODULE,
  		}
  	}
-@@ -1461,7 +1561,8 @@ struct ahash_alg mv_ahmac_sha256_alg = {
+@@ -1460,7 +1560,8 @@ struct ahash_alg mv_ahmac_sha256_alg = {
  				     CRYPTO_ALG_KERN_DRIVER_ONLY,
  			.cra_blocksize = SHA256_BLOCK_SIZE,
  			.cra_ctxsize = sizeof(struct mv_cesa_hmac_ctx),

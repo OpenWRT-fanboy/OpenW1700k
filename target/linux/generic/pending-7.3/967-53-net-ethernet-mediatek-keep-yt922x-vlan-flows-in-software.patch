@@ -37,7 +37,7 @@ Signed-off-by: Shi Jiayang <shi05275@163.com>
  	if (FIELD_GET(MTK_FOE_IB1_STATE, hwe->ib1) == MTK_FOE_STATE_BIND)
 --- a/drivers/net/ethernet/mediatek/mtk_ppe_offload.c
 +++ b/drivers/net/ethernet/mediatek/mtk_ppe_offload.c
-@@ -211,6 +211,11 @@ mtk_flow_get_dsa_port(struct net_device
+@@ -215,6 +215,11 @@ mtk_flow_get_dsa_port(struct net_device
  			*push_vid = dsa_tag_8021q_standalone_vid(dp);
  		break;
  	case DSA_TAG_PROTO_YT922X_4B:
