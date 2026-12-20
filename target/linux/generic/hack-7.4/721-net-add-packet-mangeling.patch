@@ -19,7 +19,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
 
 --- a/include/linux/netdevice.h
 +++ b/include/linux/netdevice.h
-@@ -1766,6 +1766,7 @@ enum netdev_priv_flags {
+@@ -1804,6 +1804,7 @@
  	IFF_L3MDEV_RX_HANDLER		= 1<<29,
  	IFF_NO_ADDRCONF			= BIT_ULL(30),
  	IFF_TX_SKB_NO_LINEAR		= BIT_ULL(31),
@@ -27,7 +27,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
  };
  
  /* Specifies the type of the struct net_device::ml_priv pointer */
-@@ -2270,6 +2271,11 @@ struct net_device {
+@@ -2325,6 +2326,11 @@
  	const struct tlsdev_ops *tlsdev_ops;
  #endif
  
@@ -39,7 +39,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
  	unsigned int		operstate;
  	unsigned char		link_mode;
  
-@@ -2348,6 +2354,10 @@ struct net_device {
+@@ -2402,6 +2408,10 @@
  	struct psp_dev __rcu	*psp_dev;
  #endif
  
@@ -52,7 +52,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
   */
 --- a/include/linux/skbuff.h
 +++ b/include/linux/skbuff.h
-@@ -3349,6 +3349,10 @@ static inline int pskb_trim(struct sk_bu
+@@ -3372,6 +3372,10 @@
  	return (len < skb->len) ? __pskb_trim(skb, len) : 0;
  }
  
@@ -63,7 +63,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
  /**
   *	pskb_trim_unique - remove end from a paged unique (not cloned) buffer
   *	@skb: buffer to alter
-@@ -3514,16 +3518,6 @@ static inline struct sk_buff *dev_alloc_
+@@ -3537,16 +3541,6 @@
  }
  
  
@@ -82,7 +82,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
  {
 --- a/net/Kconfig
 +++ b/net/Kconfig
-@@ -26,6 +26,12 @@ menuconfig NET
+@@ -26,6 +26,12 @@
  
  if NET
  
@@ -97,7 +97,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
  	help
 --- a/net/core/dev.c
 +++ b/net/core/dev.c
-@@ -3898,6 +3898,11 @@ static int xmit_one(struct sk_buff *skb,
+@@ -4067,6 +4067,11 @@
  	if (dev_nit_active_rcu(dev))
  		dev_queue_xmit_nit(skb, dev);
  
@@ -116,10 +116,10 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
  #include <linux/iov_iter.h>
  #include <linux/crc32.h>
 +#include <linux/if.h>
+ #include <kunit/visibility.h>
  
  #include <net/protocol.h>
- #include <net/dst.h>
-@@ -254,6 +255,22 @@ void *__napi_alloc_frag_align(unsigned i
+@@ -257,6 +258,22 @@
  }
  EXPORT_SYMBOL(__napi_alloc_frag_align);
  
@@ -144,7 +144,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
  	void *data;
 --- a/net/ethernet/eth.c
 +++ b/net/ethernet/eth.c
-@@ -159,6 +159,12 @@ __be16 eth_type_trans(struct sk_buff *sk
+@@ -157,6 +157,12 @@
  	const struct ethhdr *eth;
  
  	skb->dev = dev;

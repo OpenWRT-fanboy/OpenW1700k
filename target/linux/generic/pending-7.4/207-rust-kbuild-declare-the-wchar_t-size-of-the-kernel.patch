@@ -22,7 +22,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 
 --- a/Makefile
 +++ b/Makefile
-@@ -608,6 +608,7 @@ KBUILD_RUSTFLAGS := $(rust_common_flags)
+@@ -623,6 +623,7 @@
  		    -Crelocation-model=static \
  		    -Zfunction-sections=n \
  		    -Zmerge-functions=disabled \

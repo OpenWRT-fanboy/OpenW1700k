@@ -25,7 +25,7 @@ Signed-off-by: Rosen Penev <rosenp@gmail.com>
 
 --- a/drivers/crypto/marvell/cesa/cesa.c
 +++ b/drivers/crypto/marvell/cesa/cesa.c
-@@ -588,6 +588,7 @@ static struct platform_driver marvell_ce
+@@ -576,6 +576,7 @@
  	.driver		= {
  		.name	= "marvell-cesa",
  		.of_match_table = mv_cesa_of_match_table,

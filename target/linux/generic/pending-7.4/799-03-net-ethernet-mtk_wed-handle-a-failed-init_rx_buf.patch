@@ -15,7 +15,7 @@ Signed-off-by: Felix Fietkau <nbd@nbd.name>
 ---
 --- a/drivers/net/ethernet/mediatek/mtk_wed.c
 +++ b/drivers/net/ethernet/mediatek/mtk_wed.c
-@@ -854,7 +854,13 @@ mtk_wed_rx_buffer_alloc(struct mtk_wed_d
+@@ -853,7 +853,13 @@
  
  	dev->rx_buf_ring.desc = desc;
  	dev->rx_buf_ring.desc_phys = desc_phys;

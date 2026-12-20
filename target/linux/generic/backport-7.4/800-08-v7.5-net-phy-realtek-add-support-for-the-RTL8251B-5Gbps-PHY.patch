@@ -36,7 +36,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
 ---
 --- a/drivers/net/phy/realtek/realtek_main.c
 +++ b/drivers/net/phy/realtek/realtek_main.c
-@@ -217,6 +217,7 @@
+@@ -265,6 +265,7 @@
  #define RTL_8221B_VB_CG				0x001cc849
  #define RTL_8221B_VM_CG				0x001cc84a
  #define RTL_8251BE				0x001cc862
@@ -44,7 +44,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  #define RTL_8261C				0x001cc890
  #define RTL_8261C_CG				0x001cc898
  #define RTL_8261CE_CG				0x001cc899
-@@ -2474,6 +2475,23 @@ static int rtl8251be_c45_match_phy_devic
+@@ -2924,6 +2925,23 @@
  	return rtlgen_is_c45_match(phydev, RTL_8251BE, true);
  }
  
@@ -68,7 +68,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  static int rtlgen_resume(struct phy_device *phydev)
  {
  	int ret = genphy_resume(phydev);
-@@ -2925,6 +2943,15 @@ static struct phy_driver realtek_drvs[]
+@@ -3410,6 +3428,15 @@
  		.read_page	= rtl821x_read_page,
  		.write_page	= rtl821x_write_page,
  	}, {

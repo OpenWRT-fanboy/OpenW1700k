@@ -1,0 +1,122 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: fanboy <fanboy@openwrt.org>
+Date: Sat, 26 Dec 2026 00:00:00 +0000
+Subject: [PATCH] net: phy: allow PHY fixup registration from modules
+
+Linux 7.4 turned phy_register_fixup_for_id()/phy_register_fixup_for_uid()
+into __init functions and dropped their exports (moved to phy_fixup.c,
+with the fixup list made __ro_after_init). The OpenWrt swconfig switch
+PHY drivers in generic/files (adm6996, psb6970, rtl8306) and b53 are
+built as modules and register their fixups from module_init(), so they
+fail to link with undefined phy_register_fixup_for_id.
+
+Restore the 6.18 behaviour for module callers: drop __init from the
+registration helpers, keep the fixup list writable and protect it with a
+mutex again (held in phy_scan_fixups() as well), and export the two
+helpers.
+
+Signed-off-by: fanboy <fanboy@openwrt.org>
+---
+--- a/drivers/net/phy/phy_fixup.c
++++ b/drivers/net/phy/phy_fixup.c
+@@ -7,11 +7,12 @@
+ #include <linux/phy.h>
+ #include <linux/slab.h>
+ #include <linux/string.h>
++#include <linux/mutex.h>
+ 
+ #include "phylib-internal.h"
+ 
+-static struct list_head phy_fixup_list __ro_after_init =
+-	LIST_HEAD_INIT(phy_fixup_list);
++static LIST_HEAD(phy_fixup_list);
++static DEFINE_MUTEX(phy_fixup_lock);
+ 
+ struct phy_fixup {
+ 	struct list_head list;
+@@ -29,9 +30,9 @@
+  *	comparison (or 0 to disable id-based matching)
+  * @run: The actual code to be run when a matching PHY is found
+  */
+-static void __init phy_register_fixup(const char *bus_id, u32 phy_uid,
+-				      u32 phy_uid_mask,
+-				      int (*run)(struct phy_device *))
++static void phy_register_fixup(const char *bus_id, u32 phy_uid,
++			       u32 phy_uid_mask,
++			       int (*run)(struct phy_device *))
+ {
+ 	struct phy_fixup *fixup = kzalloc_obj(*fixup);
+ 
+@@ -44,22 +45,26 @@
+ 	fixup->phy_uid_mask = phy_uid_mask;
+ 	fixup->run = run;
+ 
++	mutex_lock(&phy_fixup_lock);
+ 	list_add_tail(&fixup->list, &phy_fixup_list);
++	mutex_unlock(&phy_fixup_lock);
+ }
+ 
+ /* Registers a fixup to be run on any PHY with the UID in phy_uid */
+-void __init phy_register_fixup_for_uid(u32 phy_uid, u32 phy_uid_mask,
+-				       int (*run)(struct phy_device *))
++void phy_register_fixup_for_uid(u32 phy_uid, u32 phy_uid_mask,
++				int (*run)(struct phy_device *))
+ {
+ 	phy_register_fixup(NULL, phy_uid, phy_uid_mask, run);
+ }
++EXPORT_SYMBOL_GPL(phy_register_fixup_for_uid);
+ 
+ /* Registers a fixup to be run on the PHY with id string bus_id */
+-void __init phy_register_fixup_for_id(const char *bus_id,
+-				      int (*run)(struct phy_device *))
++void phy_register_fixup_for_id(const char *bus_id,
++			       int (*run)(struct phy_device *))
+ {
+ 	phy_register_fixup(bus_id, 0, 0, run);
+ }
++EXPORT_SYMBOL_GPL(phy_register_fixup_for_id);
+ 
+ static bool phy_needs_fixup(struct phy_device *phydev, struct phy_fixup *fixup)
+ {
+@@ -81,18 +86,20 @@
+ int phy_scan_fixups(struct phy_device *phydev)
+ {
+ 	struct phy_fixup *fixup;
++	int err = 0;
+ 
++	mutex_lock(&phy_fixup_lock);
+ 	list_for_each_entry(fixup, &phy_fixup_list, list) {
+ 		if (phy_needs_fixup(phydev, fixup)) {
+-			int err = fixup->run(phydev);
+-
++			err = fixup->run(phydev);
+ 			if (err < 0)
+-				return err;
++				break;
+ 
+ 			phydev->has_fixups = true;
+ 		}
+ 	}
++	mutex_unlock(&phy_fixup_lock);
+ 
+-	return 0;
++	return err;
+ }
+ EXPORT_SYMBOL_GPL(phy_scan_fixups);
+--- a/include/linux/phy.h
++++ b/include/linux/phy.h
+@@ -2465,10 +2465,10 @@
+ void phy_resolve_pause(unsigned long *local_adv, unsigned long *partner_adv,
+ 		       bool *tx_pause, bool *rx_pause);
+ 
+-void __init phy_register_fixup_for_id(const char *bus_id,
+-				      int (*run)(struct phy_device *));
+-void __init phy_register_fixup_for_uid(u32 phy_uid, u32 phy_uid_mask,
+-				       int (*run)(struct phy_device *));
++void phy_register_fixup_for_id(const char *bus_id,
++			       int (*run)(struct phy_device *));
++void phy_register_fixup_for_uid(u32 phy_uid, u32 phy_uid_mask,
++				int (*run)(struct phy_device *));
+ 
+ int phy_eee_tx_clock_stop_capable(struct phy_device *phydev);
+ int phy_eee_rx_clock_stop(struct phy_device *phydev, bool clk_stop_enable);

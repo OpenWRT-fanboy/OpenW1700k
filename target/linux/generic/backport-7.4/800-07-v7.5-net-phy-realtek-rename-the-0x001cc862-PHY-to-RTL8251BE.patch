@@ -26,7 +26,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
 ---
 --- a/drivers/net/phy/realtek/realtek_main.c
 +++ b/drivers/net/phy/realtek/realtek_main.c
-@@ -216,7 +216,7 @@
+@@ -264,7 +264,7 @@
  #define RTL_8221B				0x001cc840
  #define RTL_8221B_VB_CG				0x001cc849
  #define RTL_8221B_VM_CG				0x001cc84a
@@ -35,7 +35,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  #define RTL_8261C				0x001cc890
  #define RTL_8261C_CG				0x001cc898
  #define RTL_8261CE_CG				0x001cc899
-@@ -2457,7 +2457,7 @@ static int rtl_internal_nbaset_match_phy
+@@ -2907,7 +2907,7 @@
  	switch (phydev->phy_id) {
  	case RTL_GENERIC_PHYID:
  	case RTL_8221B:
@@ -44,7 +44,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  	case RTL_8261C:
  	case 0x001cc841:
  		break;
-@@ -2468,10 +2468,10 @@ static int rtl_internal_nbaset_match_phy
+@@ -2918,10 +2918,10 @@
  	return rtlgen_supports_2_5gbps(phydev) && !rtlgen_supports_mmd(phydev);
  }
  
@@ -58,7 +58,7 @@ Signed-off-by: Willem de Bruijn <willemb@google.com>
  }
  
  static int rtlgen_resume(struct phy_device *phydev)
-@@ -2914,8 +2914,8 @@ static struct phy_driver realtek_drvs[]
+@@ -3399,8 +3399,8 @@
  		.led_hw_control_get = rtl822xb_led_hw_control_get,
  		.led_hw_control_set = rtl822xb_led_hw_control_set,
  	}, {
