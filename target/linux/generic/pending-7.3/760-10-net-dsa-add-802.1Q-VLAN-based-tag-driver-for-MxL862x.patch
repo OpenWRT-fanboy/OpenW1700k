@@ -33,21 +33,6 @@ network header.
 
 Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 ---
- drivers/net/dsa/mxl862xx/Kconfig        |    1 +
- drivers/net/dsa/mxl862xx/mxl862xx-api.h |  221 +++
- drivers/net/dsa/mxl862xx/mxl862xx-cmd.h |    2 +
- drivers/net/dsa/mxl862xx/mxl862xx.c     | 1686 ++++++++++++++++++++---
- drivers/net/dsa/mxl862xx/mxl862xx.h     |   12 +
- include/net/dsa.h                       |    2 +
- net/dsa/Kconfig                         |    7 +
- net/dsa/Makefile                        |    1 +
- net/dsa/tag_mxl862xx.c                  |   89 +-
- net/dsa/tag_mxl862xx.h                  |   92 ++
- net/dsa/tag_mxl862xx_8021q.c            |   70 +
- 11 files changed, 1913 insertions(+), 270 deletions(-)
- create mode 100644 net/dsa/tag_mxl862xx.h
- create mode 100644 net/dsa/tag_mxl862xx_8021q.c
-
 --- a/drivers/net/dsa/mxl862xx/Kconfig
 +++ b/drivers/net/dsa/mxl862xx/Kconfig
 @@ -5,6 +5,7 @@ config NET_DSA_MXL862
@@ -2374,25 +2359,25 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  	bool block_host;
 --- a/include/net/dsa.h
 +++ b/include/net/dsa.h
-@@ -56,6 +56,7 @@ struct tc_action;
- #define DSA_TAG_PROTO_VSC73XX_8021Q_VALUE	28
- #define DSA_TAG_PROTO_BRCM_LEGACY_FCS_VALUE	29
- #define DSA_TAG_PROTO_MXL862_VALUE		30
-+#define DSA_TAG_PROTO_MXL862_8021Q_VALUE	31
- #define DSA_TAG_PROTO_YT921X_VALUE		32
+@@ -61,6 +61,7 @@ struct tc_action;
+ #define DSA_TAG_PROTO_NETC_VALUE		33
+ #define DSA_TAG_PROTO_KSZ8463_VALUE		34
+ #define DSA_TAG_PROTO_MT7628_VALUE		35
++#define DSA_TAG_PROTO_MXL862_8021Q_VALUE	36
  
  enum dsa_tag_protocol {
-@@ -90,6 +91,7 @@ enum dsa_tag_protocol {
- 	DSA_TAG_PROTO_LAN937X		= DSA_TAG_PROTO_LAN937X_VALUE,
- 	DSA_TAG_PROTO_VSC73XX_8021Q	= DSA_TAG_PROTO_VSC73XX_8021Q_VALUE,
- 	DSA_TAG_PROTO_MXL862		= DSA_TAG_PROTO_MXL862_VALUE,
+ 	DSA_TAG_PROTO_NONE		= DSA_TAG_PROTO_NONE_VALUE,
+@@ -99,6 +100,7 @@ enum dsa_tag_protocol {
+ 	DSA_TAG_PROTO_NETC		= DSA_TAG_PROTO_NETC_VALUE,
+ 	DSA_TAG_PROTO_KSZ8463		= DSA_TAG_PROTO_KSZ8463_VALUE,
+ 	DSA_TAG_PROTO_MT7628		= DSA_TAG_PROTO_MT7628_VALUE,
 +	DSA_TAG_PROTO_MXL862_8021Q	= DSA_TAG_PROTO_MXL862_8021Q_VALUE,
- 	DSA_TAG_PROTO_YT921X		= DSA_TAG_PROTO_YT921X_VALUE,
  };
  
+ struct dsa_switch;
 --- a/net/dsa/Kconfig
 +++ b/net/dsa/Kconfig
-@@ -111,6 +111,13 @@ config NET_DSA_TAG_MXL_862XX
+@@ -117,6 +117,13 @@ config NET_DSA_TAG_MXL_862XX
  	  MaxLinear MxL86252 and MxL86282 switches using their native 8-byte
  	  tagging protocol.
  
@@ -2403,19 +2388,19 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
 +	  MaxLinear MxL86252 and MxL86282 switches using 802.1Q VLAN-based
 +	  tagging instead of their native 8-byte tagging protocol.
 +
- config NET_DSA_TAG_KSZ
- 	tristate "Tag driver for Microchip 8795/937x/9477/9893 families of switches"
+ config NET_DSA_TAG_MXL_GSW1XX
+ 	tristate "Tag driver for MaxLinear GSW1xx switches"
  	help
 --- a/net/dsa/Makefile
 +++ b/net/dsa/Makefile
-@@ -29,6 +29,7 @@ obj-$(CONFIG_NET_DSA_TAG_KSZ) += tag_ksz
- obj-$(CONFIG_NET_DSA_TAG_LAN9303) += tag_lan9303.o
+@@ -30,6 +30,7 @@ obj-$(CONFIG_NET_DSA_TAG_LAN9303) += tag
+ obj-$(CONFIG_NET_DSA_TAG_MT7628) += tag_mt7628.o
  obj-$(CONFIG_NET_DSA_TAG_MTK) += tag_mtk.o
  obj-$(CONFIG_NET_DSA_TAG_MXL_862XX) += tag_mxl862xx.o
 +obj-$(CONFIG_NET_DSA_TAG_MXL_862XX_8021Q) += tag_mxl862xx_8021q.o
+ obj-$(CONFIG_NET_DSA_TAG_MXL_GSW1XX) += tag_mxl-gsw1xx.o
+ obj-$(CONFIG_NET_DSA_TAG_NETC) += tag_netc.o
  obj-$(CONFIG_NET_DSA_TAG_NONE) += tag_none.o
- obj-$(CONFIG_NET_DSA_TAG_OCELOT) += tag_ocelot.o
- obj-$(CONFIG_NET_DSA_TAG_OCELOT_8021Q) += tag_ocelot_8021q.o
 --- a/net/dsa/tag_mxl862xx.c
 +++ b/net/dsa/tag_mxl862xx.c
 @@ -8,16 +8,10 @@
@@ -2521,7 +2506,7 @@ Signed-off-by: Daniel Golle <daniel@makrotopia.org>
  static struct sk_buff *mxl862_tag_rcv(struct sk_buff *skb,
  				      struct net_device *dev)
  {
-@@ -172,7 +88,8 @@ static struct sk_buff *mxl862_tag_rcv(st
+@@ -175,7 +91,8 @@ static struct sk_buff *mxl862_tag_rcv(st
  	}
  
  	if (likely(!is_link_local_ether_addr(eth_hdr(skb)->h_dest) &&

@@ -35,7 +35,7 @@ Reviewed-by: Andrew Lunn <andrew@lunn.ch>
 
 --- a/include/net/dsa.h
 +++ b/include/net/dsa.h
-@@ -1171,6 +1171,9 @@ struct dsa_switch_ops {
+@@ -1179,6 +1179,9 @@ struct dsa_switch_ops {
  	int	(*devlink_info_get)(struct dsa_switch *ds,
  				    struct devlink_info_req *req,
  				    struct netlink_ext_ack *extack);
