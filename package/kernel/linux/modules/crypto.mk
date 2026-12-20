@@ -82,8 +82,11 @@ define KernelPackage/crypto-blake2b
   TITLE:=Support for BLAKE2b cryptographic hash function (RFC 7693)
   DEPENDS:=+kmod-crypto-hash
   KCONFIG:=CONFIG_CRYPTO_BLAKE2B
-  FILES:=$(LINUX_DIR)/crypto/blake2b_generic.ko
-  AUTOLOAD:=$(call AutoLoad,09,blake2b_generic)
+  FILES:= \
+	$(LINUX_DIR)/crypto/blake2b_generic.ko@lt7.3 \
+	$(LINUX_DIR)/crypto/blake2b.ko@ge7.3 \
+	$(LINUX_DIR)/lib/crypto/libblake2b.ko@ge7.3
+  AUTOLOAD:=$(call AutoLoad,09,blake2b_generic@lt7.3 blake2b@ge7.3)
   $(call AddDepends/crypto)
 endef
 
@@ -180,7 +183,7 @@ define KernelPackage/crypto-ctr
   DEPENDS:=+kmod-crypto-manager +kmod-crypto-seqiv
   KCONFIG:= \
 	CONFIG_CRYPTO_CTR \
-	CONFIG_CRYPTO_AES_ARM64_CE \
+	CONFIG_CRYPTO_AES_ARM64_CE@lt7.0 \
 	CONFIG_CRYPTO_AES_ARM64_CE_BLK
   FILES:=$(LINUX_DIR)/crypto/ctr.ko
   AUTOLOAD:=$(call AutoLoad,09,ctr)
@@ -189,9 +192,9 @@ endef
 
 define KernelPackage/crypto-ctr/aarch64-ce
   FILES+= \
-	$(LINUX_DIR)/arch/arm64/crypto/aes-ce-cipher.ko \
+	$(LINUX_DIR)/arch/arm64/crypto/aes-ce-cipher.ko@lt7.3 \
 	$(LINUX_DIR)/arch/arm64/crypto/aes-ce-blk.ko
-  AUTOLOAD+=aes-ce-cipher aes-ce-blk
+  AUTOLOAD:=$(call AutoLoad,09,ctr aes-ce-cipher@lt7.3 aes-ce-blk)
 endef
 
 KernelPackage/crypto-ctr/qualcommax=$(KernelPackage/crypto-ctr/aarch64-ce)
@@ -347,11 +350,14 @@ define KernelPackage/crypto-ghash
   TITLE:=GHASH digest CryptoAPI module
   DEPENDS:=+kmod-crypto-gf128 +kmod-crypto-hash
   KCONFIG:= \
-	CONFIG_CRYPTO_GHASH \
+	CONFIG_CRYPTO_GHASH@lt7.3 \
+	CONFIG_CRYPTO_LIB_GF128HASH@ge7.3 \
 	CONFIG_CRYPTO_GHASH_ARM_CE \
 	CONFIG_CRYPTO_GHASH_ARM64_CE
-  FILES:=$(LINUX_DIR)/crypto/ghash-generic.ko
-  AUTOLOAD:=$(call AutoLoad,09,ghash-generic)
+  FILES:= \
+	$(LINUX_DIR)/crypto/ghash-generic.ko@lt7.3 \
+	$(LINUX_DIR)/lib/crypto/libgf128hash.ko@ge7.3
+  AUTOLOAD:=$(call AutoLoad,09,ghash-generic@lt7.3)
   $(call AddDepends/crypto)
 endef
 
@@ -568,7 +574,7 @@ define KernelPackage/crypto-hw-caam
 	CONFIG_CRYPTO_DEV_FSL_CAAM_PKC_API=y \
 	CONFIG_CRYPTO_DEV_FSL_CAAM_RNG_API=y \
 	CONFIG_CRYPTO_DEV_FSL_CAAM_RNG_TEST=n \
-	CONFIG_CRYPTO_DEV_FSL_CAAM_PRNG_API=n
+	CONFIG_CRYPTO_DEV_FSL_CAAM_PRNG_API=n@lt7.3
   FILES:= \
 	$(LINUX_DIR)/drivers/crypto/caam/caam.ko \
 	$(LINUX_DIR)/drivers/crypto/caam/caam_jr.ko \
@@ -878,8 +884,11 @@ define KernelPackage/crypto-sha3
   TITLE:=SHA3 digest CryptoAPI module
   DEPENDS:=+kmod-crypto-hash
   KCONFIG:= CONFIG_CRYPTO_SHA3
-  FILES:=$(LINUX_DIR)/crypto/sha3_generic.ko
-  AUTOLOAD:=$(call AutoLoad,09,sha3_generic)
+  FILES:= \
+	$(LINUX_DIR)/crypto/sha3_generic.ko@lt7.3 \
+	$(LINUX_DIR)/crypto/sha3.ko@ge7.3 \
+	$(LINUX_DIR)/lib/crypto/libsha3.ko@ge7.3
+  AUTOLOAD:=$(call AutoLoad,09,sha3_generic@lt7.3 sha3@ge7.3)
   $(call AddDepends/crypto)
 endef
 
