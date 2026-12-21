@@ -389,7 +389,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
 +    };
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -20296,6 +20296,7 @@ PIN CONTROLLER - AIROHA
+@@ -21506,6 +21506,7 @@
  M:	Lorenzo Bianconi <lorenzo@kernel.org>
  L:	linux-mediatek@lists.infradead.org (moderated for non-subscribers)
  S:	Maintained

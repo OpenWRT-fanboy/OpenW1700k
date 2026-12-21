@@ -18,7 +18,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
 
 --- a/drivers/clk/clk-en7523.c
 +++ b/drivers/clk/clk-en7523.c
-@@ -150,6 +150,7 @@ struct en_clk_soc_data {
+@@ -151,6 +151,7 @@
  	const struct clk_ops pcie_ops;
  	int (*hw_init)(struct platform_device *pdev,
  		       struct clk_hw_onecell_data *clk_data);
@@ -26,7 +26,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  };
  
  static const u32 gsw_base[] = { 400000000, 500000000 };
-@@ -620,9 +621,8 @@ static int en7523_pci_prepare(struct clk
+@@ -627,9 +628,8 @@
  	return 0;
  }
  
@@ -37,7 +37,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  	void __iomem *np_base = cg->base;
  	u32 val;
  
-@@ -631,6 +631,13 @@ static void en7523_pci_unprepare(struct
+@@ -638,6 +638,13 @@
  	writel(val, np_base + REG_PCI_CONTROL);
  }
  
@@ -51,7 +51,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  static struct clk_hw *en7523_register_pcie_clk(struct device *dev,
  					       void __iomem *np_base)
  {
-@@ -648,8 +655,8 @@ static struct clk_hw *en7523_register_pc
+@@ -655,8 +662,8 @@
  	cg->base = np_base;
  	cg->hw.init = &init;
  
@@ -62,7 +62,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  
  	if (devm_clk_hw_register(dev, &cg->hw))
  		return NULL;
-@@ -1222,6 +1229,7 @@ static const struct en_clk_soc_data en75
+@@ -1235,6 +1242,7 @@
  		.unprepare = en7523_pci_unprepare,
  	},
  	.hw_init = en7523_clk_hw_init,
@@ -70,7 +70,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  };
  
  static const struct en_clk_soc_data en7581_data = {
-@@ -1243,6 +1251,7 @@ static const struct en_clk_soc_data en75
+@@ -1256,6 +1264,7 @@
  		.unprepare = en7523_pci_unprepare,
  	},
  	.hw_init = en751221_clk_hw_init,

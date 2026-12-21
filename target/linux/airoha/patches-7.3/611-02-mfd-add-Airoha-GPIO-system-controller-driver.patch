@@ -19,7 +19,7 @@ Signed-off-by: John Crispin <john@phrozen.org>
 
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -20328,6 +20328,7 @@ S:	Maintained
+@@ -21538,6 +21538,7 @@
  F:	Documentation/devicetree/bindings/mfd/airoha,an7589-gpio-sysctl.yaml
  F:	Documentation/devicetree/bindings/pinctrl/airoha,an7589-pinctrl.yaml
  F:	Documentation/devicetree/bindings/pinctrl/airoha,en7581-pinctrl.yaml
@@ -29,7 +29,7 @@ Signed-off-by: John Crispin <john@phrozen.org>
  
 --- a/drivers/mfd/Kconfig
 +++ b/drivers/mfd/Kconfig
-@@ -32,6 +32,17 @@ config MFD_ADP5585
+@@ -32,6 +32,17 @@
  	  the core APIs _only_, you have to select individual components like
  	  the GPIO and PWM functions under the corresponding menus.
  
@@ -49,7 +49,7 @@ Signed-off-by: John Crispin <john@phrozen.org>
  	depends on ARCH_INTEL_SOCFPGA && SPI_MASTER=y && OF
 --- a/drivers/mfd/Makefile
 +++ b/drivers/mfd/Makefile
-@@ -197,6 +197,7 @@ obj-$(CONFIG_AB8500_CORE)	+= ab8500-core
+@@ -198,6 +198,7 @@
  obj-$(CONFIG_MFD_TIMBERDALE)    += timberdale.o
  obj-$(CONFIG_PMIC_ADP5520)	+= adp5520.o
  obj-$(CONFIG_MFD_ADP5585)	+= adp5585.o

@@ -20,7 +20,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
 
 --- a/drivers/pinctrl/airoha/pinctrl-airoha.c
 +++ b/drivers/pinctrl/airoha/pinctrl-airoha.c
-@@ -578,7 +578,7 @@ static int airoha_pinconf_get(struct pin
+@@ -576,7 +576,7 @@
  		else if (param == PIN_CONFIG_BIAS_PULL_DOWN &&
  			 !(pull_down && !pull_up))
  			return -EINVAL;
