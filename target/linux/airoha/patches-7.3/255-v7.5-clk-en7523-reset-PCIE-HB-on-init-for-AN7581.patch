@@ -17,24 +17,24 @@ Signed-off-by: Brian Masney <bmasney@redhat.com>
 
 --- a/drivers/clk/clk-en7523.c
 +++ b/drivers/clk/clk-en7523.c
-@@ -57,6 +57,7 @@
- 
+@@ -58,6 +58,7 @@
  #define REG_RST_CTRL2			0x830
  #define REG_RST_CTRL1			0x834
+ #define   REG_PCIE_HB_RST		BIT(29)
 +#define   REG_PCIE_HB_RST		BIT(29)
  #define EN751221_REG_RST_DMT		0x84
  #define EN751221_REG_RST_USB		0xec
  
-@@ -853,6 +854,12 @@ static int en7581_clk_hw_init(struct pla
- 	val = readl(base + REG_NP_SCU_PCIC);
- 	writel(val | 3, base + REG_NP_SCU_PCIC);
+@@ -872,6 +873,12 @@
  
-+	val = readl(base + REG_RST_CTRL1);
-+	val |= REG_PCIE_HB_RST;
+ 	val = readl(base + REG_RST_CTRL1);
+ 	val |= REG_PCIE_HB_RST;
 +	writel(val, base + REG_RST_CTRL1);
 +	val &= ~REG_PCIE_HB_RST;
 +	writel(val, base + REG_RST_CTRL1);
 +
- 	return en7581_reset_register(&pdev->dev, base, en7581_rst_map,
- 				     ARRAY_SIZE(en7581_rst_map),
- 				     en7581_rst_ofs);
++	val = readl(base + REG_RST_CTRL1);
++	val |= REG_PCIE_HB_RST;
+ 	writel(val, base + REG_RST_CTRL1);
+ 	val &= ~REG_PCIE_HB_RST;
+ 	writel(val, base + REG_RST_CTRL1);
