@@ -100,7 +100,7 @@ Signed-off-by: Vinod Koul <vkoul@kernel.org>
 +    };
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -778,6 +778,12 @@ S:	Maintained
+@@ -791,6 +791,12 @@
  F:	Documentation/devicetree/bindings/spi/airoha,en7581-snand.yaml
  F:	drivers/spi/spi-airoha-snfi.c
  
