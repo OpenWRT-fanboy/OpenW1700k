@@ -18,17 +18,11 @@ gcc/ChangeLog:
 	* ext-dce.cc: Include regs.h.
 	(ext_dce_process_uses): Handle multi-register hard regs.
 
-gcc/testsuite/ChangeLog:
-
-	* gcc.dg/torture/pr127367.c: New test.
-
 Signed-off-by: Zhongyao Chen <chen.zhongyao@zte.com.cn>
 (cherry picked from commit a87de1ad7ab071584907f123ffd7940b3f74f17c)
 ---
- gcc/ext-dce.cc                          | 12 +++++++++++-
- gcc/testsuite/gcc.dg/torture/pr127367.c | 26 +++++++++++++++++++++++++
- 2 files changed, 37 insertions(+), 1 deletion(-)
- create mode 100644 gcc/testsuite/gcc.dg/torture/pr127367.c
+ gcc/ext-dce.cc | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
 
 --- a/gcc/ext-dce.cc
 +++ b/gcc/ext-dce.cc
@@ -58,32 +52,3 @@ Signed-off-by: Zhongyao Chen <chen.zhongyao@zte.com.cn>
      }
  }
  
---- /dev/null
-+++ b/gcc/testsuite/gcc.dg/torture/pr127367.c
-@@ -0,0 +1,26 @@
-+/* PR rtl-optimization/127367 */
-+/* { dg-do run { target bitint } } */
-+
-+#if __BITINT_MAXWIDTH__ >= 96
-+_BitInt(5) g;
-+_BitInt(65) prod;
-+
-+__attribute__((noipa)) void
-+foo (void)
-+{
-+  _BitInt(6) t = ~g;
-+  _BitInt(96) m = t % (unsigned _BitInt(96))362;
-+  _BitInt(5) r = __builtin_mul_overflow(t, m, &prod) ?: prod;
-+  if ((long long)m != 297 || (int)r != -9 || (long long)prod != -297)
-+    __builtin_abort ();
-+}
-+#endif
-+
-+int
-+main (void)
-+{
-+#if __BITINT_MAXWIDTH__ >= 96
-+  foo ();
-+#endif
-+  return 0;
-+}
