@@ -19,7 +19,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
 
 --- a/drivers/clk/clk-en7523.c
 +++ b/drivers/clk/clk-en7523.c
-@@ -151,6 +151,8 @@ struct en_clk_priv {
+@@ -152,6 +152,8 @@
  
  struct en_clk_soc_data {
  	u32 num_clocks;
@@ -28,7 +28,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  	const struct clk_ops pcie_ops;
  	int (*hw_init)(struct platform_device *pdev,
  		       struct clk_hw_onecell_data *clk_data);
-@@ -1117,11 +1119,14 @@ static const struct clk_ops en7581_clk_o
+@@ -1124,11 +1126,14 @@
  static int en7581_register_clocks(struct device *dev, struct clk_hw_onecell_data *clk_data,
  				  struct regmap *map, void __iomem *base)
  {
@@ -45,7 +45,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  		struct clk_init_data init = {
  			.ops = &en7581_clk_ops,
  		};
-@@ -1604,6 +1609,8 @@ static const struct en_clk_soc_data en75
+@@ -1617,6 +1622,8 @@
  static const struct en_clk_soc_data en7581_data = {
  	/* We increment num_clocks by 1 to account for additional PCIe clock */
  	.num_clocks = ARRAY_SIZE(en7581_base_clks) + 1,

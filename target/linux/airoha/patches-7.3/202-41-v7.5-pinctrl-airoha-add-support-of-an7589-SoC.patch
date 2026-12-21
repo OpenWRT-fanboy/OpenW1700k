@@ -27,7 +27,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
 
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -20300,6 +20300,7 @@ F:	Documentation/devicetree/bindings/mfd
+@@ -21510,6 +21510,7 @@
  F:	Documentation/devicetree/bindings/pinctrl/airoha,an7589-pinctrl.yaml
  F:	Documentation/devicetree/bindings/pinctrl/airoha,en7581-pinctrl.yaml
  F:	drivers/pinctrl/airoha/pinctrl-airoha.c
@@ -37,7 +37,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  M:	Basavaraj Natikar <Basavaraj.Natikar@amd.com>
 --- a/drivers/pinctrl/airoha/Kconfig
 +++ b/drivers/pinctrl/airoha/Kconfig
-@@ -16,6 +16,7 @@ config PINCTRL_AIROHA
+@@ -16,6 +16,7 @@
  	imply PINCTRL_AIROHA_AN7563
  	imply PINCTRL_AIROHA_AN7581
  	imply PINCTRL_AIROHA_AN7583
@@ -45,7 +45,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	imply PINCTRL_AIROHA_EN7523
  	imply PINCTRL_AIROHA_EN7528
  	help
-@@ -46,6 +47,16 @@ config PINCTRL_AIROHA_AN7583
+@@ -46,6 +47,16 @@
  	  Say yes here to support pin controller and gpio driver
  	  on Airoha AN7583, AN7553, AN7567 and other compatible SoCs.
  
@@ -64,7 +64,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	depends on ARM || COMPILE_TEST
 --- a/drivers/pinctrl/airoha/Makefile
 +++ b/drivers/pinctrl/airoha/Makefile
-@@ -7,5 +7,6 @@ obj-$(CONFIG_PINCTRL_AIROHA)		+= pinctrl
+@@ -7,5 +7,6 @@
  obj-$(CONFIG_PINCTRL_AIROHA_AN7563)	+= pinctrl-an7563.o
  obj-$(CONFIG_PINCTRL_AIROHA_AN7581)	+= pinctrl-an7581.o
  obj-$(CONFIG_PINCTRL_AIROHA_AN7583)	+= pinctrl-an7583.o

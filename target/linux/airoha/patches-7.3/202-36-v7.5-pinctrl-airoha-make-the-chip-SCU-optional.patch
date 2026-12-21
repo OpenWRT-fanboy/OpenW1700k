@@ -19,7 +19,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
 
 --- a/drivers/pinctrl/airoha/pinctrl-airoha.c
 +++ b/drivers/pinctrl/airoha/pinctrl-airoha.c
-@@ -835,6 +835,22 @@ static const struct pinctrl_ops airoha_p
+@@ -833,6 +833,22 @@
  	.dt_free_map = pinconf_generic_dt_free_map,
  };
  
@@ -42,7 +42,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  int airoha_pinctrl_probe(struct platform_device *pdev)
  {
  	const struct airoha_pinctrl_match_data *data;
-@@ -855,12 +871,9 @@ int airoha_pinctrl_probe(struct platform
+@@ -853,12 +869,9 @@
  	if (IS_ERR(pinctrl->regmap))
  		return PTR_ERR(pinctrl->regmap);
  
