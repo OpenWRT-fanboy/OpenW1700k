@@ -21,7 +21,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
 
 --- a/drivers/clk/clk-en7523.c
 +++ b/drivers/clk/clk-en7523.c
-@@ -126,6 +126,12 @@ struct en_clk_gate {
+@@ -127,6 +127,12 @@
  	struct clk_hw hw;
  };
  
@@ -34,20 +34,20 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  struct en_rst_data {
  	const u16 *bank_ofs;
  	const u16 *idx_map;
-@@ -683,10 +689,11 @@ static struct clk_hw *en7523_register_pc
+@@ -690,10 +696,11 @@
  		.ops = &soc_data->pcie_ops,
  	};
  	struct en_clk_gate *cg;
 +	int ret;
  
- 	cg = devm_kzalloc(dev, sizeof(*cg), GFP_KERNEL);
+ 	cg = devm_kzalloc_obj(dev, *cg);
  	if (!cg)
 -		return NULL;
 +		return ERR_PTR(-ENOMEM);
  
  	cg->base = np_base;
  	cg->hw.init = &init;
-@@ -694,8 +701,9 @@ static struct clk_hw *en7523_register_pc
+@@ -701,8 +708,9 @@
  	if (soc_data->pci_unprepare)
  		soc_data->pci_unprepare(dev, cg);
  
@@ -59,7 +59,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  
  	return &cg->hw;
  }
-@@ -773,7 +781,8 @@ static void en7523_register_clocks(struc
+@@ -780,7 +788,8 @@
  	}
  
  	hw = en7523_register_pcie_clk(dev, np_base);
@@ -69,7 +69,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  }
  
  static int en7523_clk_hw_init(struct platform_device *pdev,
-@@ -796,46 +805,77 @@ static int en7523_clk_hw_init(struct pla
+@@ -803,46 +812,77 @@
  				     en7581_rst_ofs);
  }
  
@@ -173,7 +173,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  }
  
  static int en7523_reset_update(struct reset_controller_dev *rcdev,
-@@ -1118,7 +1158,9 @@ static int en7581_clk_hw_init(struct pla
+@@ -1124,7 +1164,9 @@
  
  	priv->base = base;
  
@@ -184,7 +184,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  
  	val = readl(base + REG_NP_SCU_SSTR);
  	val &= ~(REG_PCIE_XSI0_SEL_MASK | REG_PCIE_XSI1_SEL_MASK);
-@@ -1180,7 +1222,8 @@ static void en751221_register_clocks(str
+@@ -1192,7 +1234,8 @@
  
  	/* PCI */
  	hw = en7523_register_pcie_clk(dev, np_base);

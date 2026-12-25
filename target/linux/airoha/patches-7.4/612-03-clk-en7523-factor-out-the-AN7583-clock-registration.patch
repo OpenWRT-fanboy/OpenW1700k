@@ -17,7 +17,7 @@ Signed-off-by: John Crispin <john@phrozen.org>
 
 --- a/drivers/clk/clk-en7523.c
 +++ b/drivers/clk/clk-en7523.c
-@@ -1650,37 +1650,43 @@ static int en7581_clk_hw_init(struct pla
+@@ -1662,37 +1662,43 @@
  	return en7581_serdes_phy_register(&pdev->dev);
  }
  

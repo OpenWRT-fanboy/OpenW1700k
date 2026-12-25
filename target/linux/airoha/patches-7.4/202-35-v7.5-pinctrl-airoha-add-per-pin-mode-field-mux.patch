@@ -42,7 +42,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  #define PINCTRL_CONF_DESC(p, offset, mask)				\
  	{								\
  		.pin = p,						\
-@@ -75,6 +81,7 @@ struct airoha_pinctrl_func_group {
+@@ -75,6 +81,7 @@
  		u32 val;
  	} regmap[2];
  	int regmap_size;
@@ -50,7 +50,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  };
  
  struct airoha_pinctrl_func {
-@@ -102,6 +109,10 @@ struct airoha_gpiochip_regs {
+@@ -102,6 +109,10 @@
  
  extern const struct airoha_gpiochip_regs airoha_gpiochip_regs_64;
  
@@ -61,7 +61,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  struct airoha_pinctrl_confs_info {
  	const struct airoha_pinctrl_conf *confs;
  	unsigned int num_confs;
-@@ -126,6 +137,8 @@ struct airoha_pinctrl {
+@@ -126,6 +137,8 @@
  	const struct airoha_pinctrl_confs_info *confs_info;
  
  	struct regmap *chip_scu;
@@ -70,7 +70,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	struct regmap *regmap;
  
  	struct gpio_chip gpiochip;
-@@ -135,6 +148,7 @@ struct airoha_pinctrl {
+@@ -135,6 +148,7 @@
  
  struct airoha_pinctrl_match_data {
  	const char *chip_scu_compatible;
@@ -80,7 +80,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	const struct airoha_gpiochip_regs *gpio_regs;
 --- a/drivers/pinctrl/airoha/pinctrl-airoha.c
 +++ b/drivers/pinctrl/airoha/pinctrl-airoha.c
-@@ -403,6 +403,35 @@ static int airoha_pinctrl_add_gpiochip(s
+@@ -401,6 +401,35 @@
  }
  
  /* pinmux callbacks */
@@ -116,7 +116,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  static int airoha_pinmux_set_mux(struct pinctrl_dev *pctrl_dev,
  				 unsigned int selector,
  				 unsigned int group)
-@@ -433,6 +462,15 @@ static int airoha_pinmux_set_mux(struct
+@@ -431,6 +460,15 @@
  		if (strcmp(group->name, grp->grp.name))
  			continue;
  
@@ -132,7 +132,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  		for (j = 0; j < group->regmap_size; j++) {
  			switch (group->regmap[j].mux) {
  			case AIROHA_FUNC_PWM_EXT_MUX:
-@@ -826,6 +864,16 @@ int airoha_pinctrl_probe(struct platform
+@@ -824,6 +862,16 @@
  
  	pinctrl->chip_scu = map;
  

@@ -28,7 +28,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
 
 --- a/drivers/pinctrl/airoha/airoha-common.h
 +++ b/drivers/pinctrl/airoha/airoha-common.h
-@@ -89,6 +89,7 @@ struct airoha_pinctrl_conf {
+@@ -89,6 +89,7 @@
  };
  
  struct airoha_gpiochip_regs {
@@ -36,7 +36,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	/* gpio */
  	const u32 *data;
  	const u32 *dir;
-@@ -99,6 +100,8 @@ struct airoha_gpiochip_regs {
+@@ -99,6 +100,8 @@
  	const u32 *edge;
  };
  
@@ -45,7 +45,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  struct airoha_pinctrl_confs_info {
  	const struct airoha_pinctrl_conf *confs;
  	unsigned int num_confs;
-@@ -126,7 +129,7 @@ struct airoha_pinctrl {
+@@ -126,7 +129,7 @@
  	struct regmap *regmap;
  
  	struct gpio_chip gpiochip;
@@ -54,7 +54,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	unsigned int num_irq_pins;
  };
  
-@@ -134,6 +137,7 @@ struct airoha_pinctrl_match_data {
+@@ -134,6 +137,7 @@
  	const char *chip_scu_compatible;
  	const char *pinctrl_name;
  	struct module *pinctrl_owner;
@@ -64,7 +64,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	const struct pingroup *grps;
 --- a/drivers/pinctrl/airoha/pinctrl-airoha.c
 +++ b/drivers/pinctrl/airoha/pinctrl-airoha.c
-@@ -94,7 +94,8 @@ static const u32 irq_edge_regs[] = {
+@@ -94,7 +94,8 @@
  	REG_GPIO_INT_EDGE3
  };
  
@@ -74,7 +74,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	.data = gpio_data_regs,
  	.dir = gpio_dir_regs,
  	.out = gpio_out_regs,
-@@ -102,6 +103,7 @@ static struct airoha_gpiochip_regs airoh
+@@ -102,6 +103,7 @@
  	.level = irq_level_regs,
  	.edge = irq_edge_regs,
  };
@@ -82,7 +82,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  
  static int airoha_convert_pin_to_reg_offset(struct pinctrl_dev *pctrl_dev,
  					    struct pinctrl_gpio_range *range,
-@@ -207,7 +209,7 @@ static void airoha_irq_unmask(struct irq
+@@ -207,7 +209,7 @@
  {
  	struct gpio_chip *gc = irq_data_get_irq_chip_data(data);
  	struct airoha_pinctrl *pinctrl = gpiochip_get_data(gc);
@@ -91,7 +91,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	u8 offset = data->hwirq % AIROHA_REG_GPIOCTRL_NUM_PIN;
  	u8 index = data->hwirq / AIROHA_REG_GPIOCTRL_NUM_PIN;
  	u32 mask = GENMASK(2 * offset + 1, 2 * offset);
-@@ -244,7 +246,7 @@ static void airoha_irq_mask(struct irq_d
+@@ -244,7 +246,7 @@
  {
  	struct gpio_chip *gc = irq_data_get_irq_chip_data(data);
  	struct airoha_pinctrl *pinctrl = gpiochip_get_data(gc);
@@ -100,7 +100,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	u8 offset = data->hwirq % AIROHA_REG_GPIOCTRL_NUM_PIN;
  	u8 index = data->hwirq / AIROHA_REG_GPIOCTRL_NUM_PIN;
  	u32 mask = GENMASK(2 * offset + 1, 2 * offset);
-@@ -261,7 +263,7 @@ static void airoha_irq_ack(struct irq_da
+@@ -261,7 +263,7 @@
  {
  	struct gpio_chip *gc = irq_data_get_irq_chip_data(data);
  	struct airoha_pinctrl *pinctrl = gpiochip_get_data(gc);
@@ -109,7 +109,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	u8 offset = data->hwirq % AIROHA_PIN_BANK_SIZE;
  	u8 index = data->hwirq / AIROHA_PIN_BANK_SIZE;
  
-@@ -379,7 +381,7 @@ static int airoha_pinctrl_add_gpiochip(s
+@@ -379,7 +381,7 @@
  	gc->set = airoha_gpio_set;
  	gc->get = airoha_gpio_get;
  	gc->base = -1;
@@ -118,7 +118,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  
  	girq->default_type = IRQ_TYPE_NONE;
  	girq->handler = handle_bad_irq;
-@@ -833,7 +835,7 @@ int airoha_pinctrl_probe(struct platform
+@@ -831,7 +833,7 @@
  	pinctrl->desc.pins = data->pins;
  	pinctrl->desc.npins = data->num_pins;
  
@@ -129,7 +129,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  					     pinctrl, &pinctrl->ctrl);
 --- a/drivers/pinctrl/airoha/pinctrl-an7563.c
 +++ b/drivers/pinctrl/airoha/pinctrl-an7563.c
-@@ -1063,6 +1063,7 @@ static const struct airoha_pinctrl_match
+@@ -1063,6 +1063,7 @@
  	.chip_scu_compatible = "airoha,en7581-chip-scu",
  	.pinctrl_name = KBUILD_MODNAME,
  	.pinctrl_owner = THIS_MODULE,
@@ -139,7 +139,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	.grps = pinctrl_groups,
 --- a/drivers/pinctrl/airoha/pinctrl-an7581.c
 +++ b/drivers/pinctrl/airoha/pinctrl-an7581.c
-@@ -1435,6 +1435,7 @@ static const struct airoha_pinctrl_match
+@@ -1435,6 +1435,7 @@
  	.chip_scu_compatible = "airoha,en7581-chip-scu",
  	.pinctrl_name = KBUILD_MODNAME,
  	.pinctrl_owner = THIS_MODULE,
@@ -149,7 +149,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	.grps = pinctrl_groups,
 --- a/drivers/pinctrl/airoha/pinctrl-an7583.c
 +++ b/drivers/pinctrl/airoha/pinctrl-an7583.c
-@@ -1465,6 +1465,7 @@ static const struct airoha_pinctrl_match
+@@ -1465,6 +1465,7 @@
  	.chip_scu_compatible = "airoha,en7581-chip-scu",
  	.pinctrl_name = KBUILD_MODNAME,
  	.pinctrl_owner = THIS_MODULE,
@@ -159,7 +159,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	.grps = pinctrl_groups,
 --- a/drivers/pinctrl/airoha/pinctrl-en7523.c
 +++ b/drivers/pinctrl/airoha/pinctrl-en7523.c
-@@ -1107,6 +1107,7 @@ static const struct airoha_pinctrl_match
+@@ -1107,6 +1107,7 @@
  	.chip_scu_compatible = "airoha,en7523-chip-scu",
  	.pinctrl_name = KBUILD_MODNAME,
  	.pinctrl_owner = THIS_MODULE,
@@ -169,7 +169,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  	.grps = pinctrl_groups,
 --- a/drivers/pinctrl/airoha/pinctrl-en7528.c
 +++ b/drivers/pinctrl/airoha/pinctrl-en7528.c
-@@ -1155,6 +1155,7 @@ static const struct airoha_pinctrl_match
+@@ -1155,6 +1155,7 @@
  	.chip_scu_compatible = "econet,en7528-chip-scu",
  	.pinctrl_name = KBUILD_MODNAME,
  	.pinctrl_owner = THIS_MODULE,
