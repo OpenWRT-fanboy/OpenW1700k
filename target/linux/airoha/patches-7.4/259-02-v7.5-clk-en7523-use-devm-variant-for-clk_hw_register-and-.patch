@@ -22,7 +22,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
 
 --- a/drivers/clk/clk-en7523.c
 +++ b/drivers/clk/clk-en7523.c
-@@ -651,7 +651,7 @@ static struct clk_hw *en7523_register_pc
+@@ -658,7 +658,7 @@
  	if (init.ops->unprepare)
  		init.ops->unprepare(&cg->hw);
  
@@ -31,7 +31,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  		return NULL;
  
  	return &cg->hw;
-@@ -707,10 +707,10 @@ static void en7523_register_clocks(struc
+@@ -714,10 +714,10 @@
  		val = readl(base + reg);
  		rate /= en7523_get_div(desc, val);
  
@@ -45,7 +45,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  			continue;
  		}
  
-@@ -755,24 +755,24 @@ static void en7581_register_clocks(struc
+@@ -762,24 +762,24 @@
  
  		err = regmap_read(map, desc->base_reg, &val);
  		if (err) {
@@ -77,7 +77,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  			continue;
  		}
  
-@@ -1104,9 +1104,9 @@ static void en751221_try_register_clk(st
+@@ -1116,9 +1116,9 @@
  	if (WARN_ON_ONCE(key >= EN751221_MAX_CLKS))
  		return;
  

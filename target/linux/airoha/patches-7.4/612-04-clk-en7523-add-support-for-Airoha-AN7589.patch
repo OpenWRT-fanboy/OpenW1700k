@@ -52,15 +52,15 @@ Signed-off-by: John Crispin <john@phrozen.org>
  /* EN751221 */
  #define EN751221_REG_SPI_DIV		0x0cc
  #define EN751221_REG_SPI_DIV_MASK	GENMASK(31, 8)
-@@ -77,6 +80,7 @@
- #define REG_RST_CTRL2			0x830
+@@ -78,6 +81,7 @@
  #define REG_RST_CTRL1			0x834
+ #define   REG_PCIE_HB_RST		BIT(29)
  #define   REG_PCIE_HB_RST		BIT(29)
 +#define REG_RST_CTRL3			0x838
  #define EN751221_REG_RST_DMT		0x84
  #define EN751221_REG_RST_USB		0xec
  
-@@ -263,6 +267,23 @@ static const u32 spi7583_base[] = { 4000
+@@ -264,6 +268,23 @@
  static const u32 npu7583_base[] = { 666000000, 800000000, 720000000, 600000000 };
  static const u32 crypto7583_base[] = { 540672000, 400000000 };
  static const u32 emmc7583_base[] = { 150000000, 200000000 };
@@ -84,7 +84,7 @@ Signed-off-by: John Crispin <john@phrozen.org>
  
  static const struct en_clk_desc en7523_base_clks[] = {
  	{
-@@ -566,12 +587,198 @@ static const struct en_clk_desc an7583_b
+@@ -567,6 +588,186 @@
  	}
  };
  
@@ -271,6 +271,7 @@ Signed-off-by: John Crispin <john@phrozen.org>
  static const u16 en7581_rst_ofs[] = {
  	REG_RST_CTRL2,
  	REG_RST_CTRL1,
+@@ -574,6 +775,12 @@
  	REG_NP_SCU_PCIC,
  };
  
@@ -283,7 +284,7 @@ Signed-off-by: John Crispin <john@phrozen.org>
  static const u16 en751221_rst_ofs[] = {
  	REG_RST_CTRL2,
  	REG_RST_CTRL1,
-@@ -799,6 +1006,87 @@ static const u16 an7583_rst_map[] = {
+@@ -806,6 +1013,87 @@
  	[AN7583_PCIC_PERSTOUT1_RST]	= 2 * RST_NR_PER_BANK + 26,
  };
  
@@ -371,7 +372,7 @@ Signed-off-by: John Crispin <john@phrozen.org>
  static int en7581_reset_register(struct device *dev, void __iomem *base,
  				 const u16 *rst_map, int nr_resets,
  				 const u16 *rst_reg_ofs);
-@@ -1695,6 +1983,24 @@ static int an7583_clk_hw_init(struct pla
+@@ -1707,6 +1995,24 @@
  	return en7581_serdes_phy_register(dev);
  }
  
@@ -396,7 +397,7 @@ Signed-off-by: John Crispin <john@phrozen.org>
  static enum en_hir get_hw_id(void __iomem *np_base)
  {
  	u32 val = FIELD_GET(REG_HIR_MASK, readl(np_base + REG_HIR));
-@@ -1868,6 +2174,22 @@ static const struct en_clk_soc_data an75
+@@ -1879,6 +2185,22 @@
  	.hw_init = an7583_clk_hw_init,
  };
  
@@ -419,7 +420,7 @@ Signed-off-by: John Crispin <john@phrozen.org>
  static const struct en_clk_soc_data en751221_data = {
  	.num_clocks = EN751221_MAX_CLKS,
  	.pcie_ops = {
-@@ -1883,6 +2205,7 @@ static const struct of_device_id of_matc
+@@ -1894,6 +2216,7 @@
  	{ .compatible = "airoha,en7523-scu", .data = &en7523_data },
  	{ .compatible = "airoha,en7581-scu", .data = &en7581_data },
  	{ .compatible = "airoha,an7583-scu", .data = &an7583_data },
