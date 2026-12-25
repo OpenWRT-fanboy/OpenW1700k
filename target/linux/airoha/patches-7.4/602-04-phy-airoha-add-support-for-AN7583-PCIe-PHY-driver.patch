@@ -23,7 +23,7 @@ Link: https://lore.kernel.org/r/20261103195007.9721-3-ansuelsmth@gmail.com
 
 --- a/MAINTAINERS
 +++ b/MAINTAINERS
-@@ -769,6 +769,14 @@ S:	Maintained
+@@ -803,6 +803,14 @@
  F:	Documentation/devicetree/bindings/sound/airoha,an7581-pcm.yaml
  F:	sound/soc/airoha/*
  
@@ -40,7 +40,7 @@ Link: https://lore.kernel.org/r/20261103195007.9721-3-ansuelsmth@gmail.com
  M:	Ray Liu <ray.liu@airoha.com>
 --- a/drivers/phy/airoha/Kconfig
 +++ b/drivers/phy/airoha/Kconfig
-@@ -12,6 +12,17 @@ config PHY_AIROHA_AN7581_PCIE
+@@ -12,6 +12,17 @@
  	  This driver create the basic PHY instance and provides initialize
  	  callback for PCIe GEN3 port.
  

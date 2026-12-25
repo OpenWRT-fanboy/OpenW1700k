@@ -40,16 +40,16 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
 
 --- a/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml
 +++ b/Documentation/devicetree/bindings/clock/airoha,en7523-scu.yaml
-@@ -30,6 +30,7 @@ properties:
+@@ -31,6 +31,7 @@
    compatible:
      items:
        - enum:
 +          - airoha,an7583-scu
            - airoha,en7523-scu
            - airoha,en7581-scu
- 
-@@ -49,6 +50,12 @@ properties:
-     description: ID of the controller reset line
+           - econet,en751221-scu
+@@ -57,6 +58,12 @@
+       available serdes port.
      const: 1
  
 +  airoha,chip-scu:
@@ -61,7 +61,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  required:
    - compatible
    - reg
-@@ -58,6 +65,25 @@ allOf:
+@@ -66,6 +73,25 @@
    - if:
        properties:
          compatible:

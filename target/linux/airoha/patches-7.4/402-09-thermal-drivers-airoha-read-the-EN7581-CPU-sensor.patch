@@ -13,8 +13,8 @@ failure.
 
 Signed-off-by: Vitaliy Sochnev <sochnev.v.74@gmail.com>
 ---
- drivers/thermal/airoha_thermal.c | 160 ++++++++++++++++++++++++++++++++++++---
- 1 file changed, 150 insertions(+), 10 deletions(-)
+ drivers/thermal/airoha_thermal.c | 154 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++--------
+ 1 file changed, 146 insertions(+), 8 deletions(-)
 
 --- a/drivers/thermal/airoha_thermal.c
 +++ b/drivers/thermal/airoha_thermal.c
@@ -27,7 +27,7 @@ Signed-off-by: Vitaliy Sochnev <sochnev.v.74@gmail.com>
  
  #define AN7583_MUX_TADC				0x2a0
  #define   AN7583_LOAD_ADJ			GENMASK(3, 2)
-@@ -236,6 +238,13 @@ enum an7583_thermal_diode_mux {
+@@ -236,6 +238,13 @@
  	AN7583_D1_TADC,
  };
  
@@ -41,7 +41,7 @@ Signed-off-by: Vitaliy Sochnev <sochnev.v.74@gmail.com>
  enum airoha_thermal_chip_scu_field {
  	AIROHA_THERMAL_DOUT_TADC,
  	AIROHA_THERMAL_MUX_SENSOR,
-@@ -264,6 +273,8 @@ struct airoha_thermal_priv {
+@@ -264,6 +273,8 @@
  	int init_temp;
  	int default_slope;
  	int default_offset;
@@ -50,7 +50,7 @@ Signed-off-by: Vitaliy Sochnev <sochnev.v.74@gmail.com>
  };
  
  struct airoha_thermal_soc_data {
-@@ -354,19 +365,53 @@ static void airoha_set_thermal_mux(struc
+@@ -354,19 +365,53 @@
  	usleep_range(10 * USEC_PER_MSEC, 11 * USEC_PER_MSEC);
  }
  
@@ -106,7 +106,7 @@ Signed-off-by: Vitaliy Sochnev <sochnev.v.74@gmail.com>
  		min_value = min(value, min_value);
  		max_value = max(value, max_value);
  		avg_value += value;
-@@ -376,7 +421,8 @@ static int en7581_thermal_get_temp(struc
+@@ -376,7 +421,8 @@
  	avg_value -= (min_value + max_value);
  	avg_value /= AIROHA_MAX_SAMPLES - 2;
  
@@ -116,7 +116,7 @@ Signed-off-by: Vitaliy Sochnev <sochnev.v.74@gmail.com>
  	return 0;
  }
  
-@@ -387,6 +433,10 @@ static int en7581_thermal_set_trips(stru
+@@ -387,6 +433,10 @@
  	struct airoha_thermal_priv *priv = zone->priv;
  	bool enable_monitor = false;
  
@@ -127,7 +127,7 @@ Signed-off-by: Vitaliy Sochnev <sochnev.v.74@gmail.com>
  	if (high != INT_MAX) {
  		/* Validate high and clamp it a supported value */
  		high = clamp_t(int, high, RAW_TO_TEMP(priv, 0),
-@@ -484,6 +534,70 @@ static void en7581_thermal_setup_adc_val
+@@ -484,6 +534,70 @@
  	}
  }
  
@@ -198,7 +198,7 @@ Signed-off-by: Vitaliy Sochnev <sochnev.v.74@gmail.com>
  static void en7581_thermal_setup_monitor(struct airoha_thermal_priv *priv)
  {
  	/* Set measure mode */
-@@ -555,8 +669,9 @@ static int en7581_thermal_probe(struct p
+@@ -555,8 +669,9 @@
  {
  	struct device_node *chip_scu_np;
  	struct device *dev = &pdev->dev;
@@ -209,7 +209,7 @@ Signed-off-by: Vitaliy Sochnev <sochnev.v.74@gmail.com>
  
  	base = devm_platform_ioremap_resource(pdev, 0);
  	if (IS_ERR(base))
-@@ -572,8 +687,11 @@ static int en7581_thermal_probe(struct p
+@@ -572,8 +687,11 @@
  		return -EINVAL;
  
  	priv->chip_scu = syscon_node_to_regmap(chip_scu_np);
@@ -223,7 +223,7 @@ Signed-off-by: Vitaliy Sochnev <sochnev.v.74@gmail.com>
  
  	for (i = 0; i < AIROHA_THERMAL_FIELD_MAX; i++) {
  		struct regmap_field *field;
-@@ -592,11 +710,21 @@ static int en7581_thermal_probe(struct p
+@@ -592,11 +710,21 @@
  		priv->chip_scu_fields[i] = field;
  	}
  
@@ -246,17 +246,17 @@ Signed-off-by: Vitaliy Sochnev <sochnev.v.74@gmail.com>
  
  	return 0;
  }
-@@ -753,6 +881,9 @@ static int airoha_thermal_probe(struct p
+@@ -751,6 +879,9 @@
  		struct airoha_thermal_zone *zone;
  		struct thermal_zone_device *tz;
  
 +		if (priv->cpu_adc_failed && soc_data->sensors[i] == EN7581_TADC_CPU)
 +			continue;
 +
- 		zone = devm_kzalloc(dev, sizeof(*zone), GFP_KERNEL);
+ 		zone = devm_kzalloc_obj(dev, *zone);
  		if (!zone)
  			return -ENOMEM;
-@@ -788,8 +919,15 @@ static const int an7583_zone_sensors[AN7
+@@ -786,8 +917,15 @@
  	AN7583_CPU_TEMP_SENSOR,
  };
  

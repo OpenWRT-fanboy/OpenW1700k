@@ -20,7 +20,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
 
 --- a/drivers/pinctrl/airoha/airoha-common.h
 +++ b/drivers/pinctrl/airoha/airoha-common.h
-@@ -111,6 +111,7 @@ extern const struct airoha_gpiochip_regs
+@@ -111,6 +111,7 @@
  
  struct airoha_pinctrl_iomux {
  	u8 mode_bits;
@@ -30,7 +30,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  struct airoha_pinctrl_confs_info {
 --- a/drivers/pinctrl/airoha/pinctrl-airoha.c
 +++ b/drivers/pinctrl/airoha/pinctrl-airoha.c
-@@ -432,6 +432,19 @@ static int airoha_pinmux_set_pin_modes(s
+@@ -430,6 +430,19 @@
  	return 0;
  }
  
@@ -50,7 +50,7 @@ Signed-off-by: Linus Walleij <linusw@kernel.org>
  static int airoha_pinmux_set_mux(struct pinctrl_dev *pctrl_dev,
  				 unsigned int selector,
  				 unsigned int group)
-@@ -512,6 +525,7 @@ static const struct pinmux_ops airoha_pm
+@@ -510,6 +523,7 @@
  	.get_functions_count = pinmux_generic_get_function_count,
  	.get_function_name = pinmux_generic_get_function_name,
  	.get_function_groups = pinmux_generic_get_function_groups,

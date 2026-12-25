@@ -22,7 +22,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
 
 --- a/drivers/clk/clk-en7523.c
 +++ b/drivers/clk/clk-en7523.c
-@@ -150,7 +150,7 @@ struct en_clk_soc_data {
+@@ -151,7 +151,7 @@
  	const struct clk_ops pcie_ops;
  	int (*hw_init)(struct platform_device *pdev,
  		       struct clk_hw_onecell_data *clk_data);
@@ -31,7 +31,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  };
  
  static const u32 gsw_base[] = { 400000000, 500000000 };
-@@ -585,47 +585,82 @@ static int en7523_pci_is_enabled(struct
+@@ -592,47 +592,82 @@
  static int en7523_pci_prepare(struct clk_hw *hw)
  {
  	struct en_clk_gate *cg = container_of(hw, struct en_clk_gate, hw);
@@ -130,7 +130,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  	val = readl(np_base + REG_PCI_CONTROL);
  	val &= ~REG_PCI_CONTROL_REFCLK_EN1;
  	writel(val, np_base + REG_PCI_CONTROL);
-@@ -634,8 +669,9 @@ static void __en7523_pci_unprepare(struc
+@@ -641,8 +676,9 @@
  static void en7523_pci_unprepare(struct clk_hw *hw)
  {
  	struct en_clk_gate *cg = container_of(hw, struct en_clk_gate, hw);
@@ -141,7 +141,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  }
  
  static struct clk_hw *en7523_register_pcie_clk(struct device *dev,
-@@ -656,7 +692,7 @@ static struct clk_hw *en7523_register_pc
+@@ -663,7 +699,7 @@
  	cg->hw.init = &init;
  
  	if (soc_data->pci_unprepare)
@@ -150,7 +150,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  
  	if (devm_clk_hw_register(dev, &cg->hw))
  		return NULL;
-@@ -677,10 +713,16 @@ static int en7581_pci_is_enabled(struct
+@@ -684,10 +720,16 @@
  static int en7581_pci_enable(struct clk_hw *hw)
  {
  	struct en_clk_gate *cg = container_of(hw, struct en_clk_gate, hw);
@@ -167,7 +167,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  	val = readl(np_base + REG_PCI_CONTROL);
  	writel(val | mask, np_base + REG_PCI_CONTROL);
  
-@@ -690,10 +732,16 @@ static int en7581_pci_enable(struct clk_
+@@ -697,10 +739,16 @@
  static void en7581_pci_disable(struct clk_hw *hw)
  {
  	struct en_clk_gate *cg = container_of(hw, struct en_clk_gate, hw);
@@ -184,7 +184,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  	val = readl(np_base + REG_PCI_CONTROL);
  	writel(val & ~mask, np_base + REG_PCI_CONTROL);
  }
-@@ -794,11 +842,14 @@ static int en7523_reset_update(struct re
+@@ -801,11 +849,14 @@
  			       unsigned long id, bool assert)
  {
  	struct en_rst_data *rst_data = container_of(rcdev, struct en_rst_data, rcdev);
@@ -199,7 +199,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  	/* For PCIC reset logic is inverted, 0:assert 1:deassert */
  	if (offset == REG_NP_SCU_PCIC)
  		inverted = true;
-@@ -890,7 +941,6 @@ static int en7581_serdes_phy_set_mode(st
+@@ -897,7 +948,6 @@
  	struct en_serdes_phy_instance *instance = phy_get_drvdata(phy);
  	struct en_clk_priv *priv = dev_get_drvdata(phy->dev.parent);
  	u32 reg, mask, sel, val;
@@ -207,7 +207,7 @@ Signed-off-by: Brian Masney <masneyb@kernel.org>
  
  	switch (instance->serdes_port) {
  	case AIROHA_SCU_SERDES_PCIE1:
-@@ -977,12 +1027,12 @@ static int en7581_serdes_phy_set_mode(st
+@@ -984,12 +1034,12 @@
  		return -EINVAL;
  	}
  

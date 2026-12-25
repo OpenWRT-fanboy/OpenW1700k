@@ -34,15 +34,15 @@ Signed-off-by: John Crispin <john@phrozen.org>
 
 --- a/drivers/pwm/pwm-airoha.c
 +++ b/drivers/pwm/pwm-airoha.c
-@@ -24,6 +24,7 @@
+@@ -23,6 +23,7 @@
+ #include <linux/mfd/syscon.h>
  #include <linux/module.h>
- #include <linux/mod_devicetable.h>
  #include <linux/platform_device.h>
 +#include <linux/property.h>
  #include <linux/pwm.h>
  #include <linux/regmap.h>
  #include <linux/types.h>
-@@ -54,6 +55,7 @@
+@@ -53,6 +54,7 @@
  #define AIROHA_PWM_REG_GPIO_FLASH_MAP_SHIFT(_n) (4 * (_n))
  #define AIROHA_PWM_GPIO_FLASH_EN		BIT(3)
  #define AIROHA_PWM_GPIO_FLASH_SET_ID		GENMASK(2, 0)
@@ -50,7 +50,7 @@ Signed-off-by: John Crispin <john@phrozen.org>
  
  /* Register map is equal to GPIO flash map */
  #define AIROHA_PWM_REG_SIPO_FLASH_MAP(_n)	(0x0054 + (4 * (_n)))
-@@ -62,6 +64,8 @@
+@@ -61,6 +63,8 @@
  #define AIROHA_PWM_REG_CYCLE_CFG_SHIFT(_n)	(8 * (_n))
  #define AIROHA_PWM_WAVE_GEN_CYCLE		GENMASK(7, 0)
  
@@ -59,7 +59,7 @@ Signed-off-by: John Crispin <john@phrozen.org>
  /* GPIO/SIPO flash map handles 8 pins in one register */
  #define AIROHA_PWM_PINS_PER_FLASH_MAP		8
  /* Cycle(Period) registers handles 4 generators in one 32-bit register */
-@@ -79,6 +83,16 @@
+@@ -78,6 +82,16 @@
  #define AIROHA_PWM_NUM_GPIO			16
  #define AIROHA_PWM_NUM_SIPO			17
  #define AIROHA_PWM_MAX_CHANNELS			(AIROHA_PWM_NUM_GPIO + AIROHA_PWM_NUM_SIPO)
@@ -76,7 +76,7 @@ Signed-off-by: John Crispin <john@phrozen.org>
  
  struct airoha_pwm_bucket {
  	/* Concurrent access protected by PWM core */
-@@ -89,6 +103,7 @@ struct airoha_pwm_bucket {
+@@ -88,6 +102,7 @@
  
  struct airoha_pwm {
  	struct regmap *regmap;
@@ -84,7 +84,7 @@ Signed-off-by: John Crispin <john@phrozen.org>
  
  	DECLARE_BITMAP(initialized, AIROHA_PWM_MAX_CHANNELS);
  
-@@ -418,9 +433,41 @@ static int airoha_pwm_sipo_init(struct a
+@@ -417,9 +432,41 @@
  			       AIROHA_PWM_SERIAL_GPIO_FLASH_MODE);
  }
  
@@ -126,7 +126,7 @@ Signed-off-by: John Crispin <john@phrozen.org>
  	unsigned int addr;
  	u32 shift;
  	int ret;
-@@ -433,17 +480,15 @@ static int airoha_pwm_config_flash_map(s
+@@ -432,17 +479,15 @@
  		 * If we need to disable the PWM, we just put low the
  		 * GPIO. No need to setup buckets.
  		 */
@@ -148,7 +148,7 @@ Signed-off-by: John Crispin <john@phrozen.org>
  }
  
  static int airoha_pwm_config(struct airoha_pwm *pc, struct pwm_device *pwm,
-@@ -551,19 +596,23 @@ static int airoha_pwm_get_state(struct p
+@@ -550,19 +595,23 @@
  	u32 addr, shift, val;
  	u8 bucket;
  
@@ -177,7 +177,7 @@ Signed-off-by: John Crispin <john@phrozen.org>
  	return airoha_pwm_get_bucket(pc, bucket, &state->period,
  				     &state->duty_cycle);
  }
-@@ -575,17 +624,30 @@ static const struct pwm_ops airoha_pwm_o
+@@ -574,17 +623,30 @@
  
  static int airoha_pwm_probe(struct platform_device *pdev)
  {
@@ -209,7 +209,7 @@ Signed-off-by: John Crispin <john@phrozen.org>
  
  	pc->regmap = device_node_to_regmap(dev_of_node(dev->parent));
  	if (IS_ERR(pc->regmap))
-@@ -598,12 +660,37 @@ static int airoha_pwm_probe(struct platf
+@@ -597,12 +659,37 @@
  	return 0;
  }
  
@@ -248,7 +248,7 @@ Signed-off-by: John Crispin <john@phrozen.org>
  static struct platform_driver airoha_pwm_driver = {
  	.driver = {
  		.name = "pwm-airoha",
-@@ -611,6 +698,7 @@ static struct platform_driver airoha_pwm
+@@ -610,6 +697,7 @@
  		.of_match_table = airoha_pwm_of_match,
  	},
  	.probe = airoha_pwm_probe,
@@ -256,7 +256,7 @@ Signed-off-by: John Crispin <john@phrozen.org>
  };
  module_platform_driver(airoha_pwm_driver);
  
-@@ -618,5 +706,5 @@ MODULE_AUTHOR("Lorenzo Bianconi <lorenzo
+@@ -617,5 +705,5 @@
  MODULE_AUTHOR("Markus Gothe <markus.gothe@genexis.eu>");
  MODULE_AUTHOR("Benjamin Larsson <benjamin.larsson@genexis.eu>");
  MODULE_AUTHOR("Christian Marangi <ansuelsmth@gmail.com>");
