@@ -1,0 +1,225 @@
+'use strict';
+
+/* Which device sits behind which bridge port, for the Aether network map.
+ * Read-only: one dump of the bridge table and one of the IPv4 neighbours. */
+
+import * as rtnl from 'rtnl';
+import { basename, glob, popen, readfile, stat } from 'fs';
+
+const c = rtnl.const;
+
+const sfpCache = {};
+
+const methods = {
+	hosts: {
+		call: function() {
+			const fdb = rtnl.request(c.RTM_GETNEIGH, c.NLM_F_DUMP, { family: c.AF_BRIDGE }) ?? [];
+			const arp = rtnl.request(c.RTM_GETNEIGH, c.NLM_F_DUMP, { family: c.AF_INET }) ?? [];
+			const hosts = {}, ips = {};
+
+			for (let n in arp)
+				if (n.lladdr && n.dst && !(n.state & (c.NUD_FAILED | c.NUD_NOARP)))
+					ips[n.lladdr] ??= n.dst;
+
+			for (let e in fdb)
+				if (e.master && e.lladdr && !(e.state & c.NUD_PERMANENT))
+					hosts[e.lladdr] = {
+						dev: e.dev,
+						ip: ips[e.lladdr],
+						idle: int((e.cacheinfo?.updated ?? 0) / 100)
+					};
+
+			return { hosts };
+		}
+	},
+
+	/* every hwmon sensor, with the network port it belongs to where the
+	 * device tree ties the two together */
+	sensors: {
+		call: function() {
+			const text = (p) => trim(readfile(p) ?? ''), ports = {}, sensors = [];
+			let board = {};
+
+			try { board = json(readfile('/etc/board.json')); }
+			catch (e) { /* no board file: ports are named by interface */ }
+
+			for (let p in [ ...glob('/sys/class/net/*/of_node/phy-handle'), ...glob('/sys/class/net/*/of_node/sfp') ])
+				ports[hexenc(readfile(p) ?? '')] = split(p, '/')[4];
+
+			for (let h in glob('/sys/class/hwmon/hwmon*')) {
+				const tech = text(h + '/name'), node = readfile(h + '/device/of_node/phandle');
+				const net = node ? ports[hexenc(node)] : null;
+				let trip = 0, hot = 0;
+
+				for (let p in glob(h + '/device/trip_point_*_type')) {
+					const v = +text(replace(p, /_type$/, '_temp'));
+
+					if (text(p) == 'critical')
+						trip = v;
+					else if (text(p) == 'hot')
+						hot = v;
+				}
+
+				for (let f in glob(h + '/temp*_input')) {
+					const temp = +text(f), stem = replace(f, /_input$/, '');
+
+					if (text(f) == '' || temp < -40000 || temp > 200000)
+						continue;
+
+					const limit = (+text(stem + '_crit') || +text(stem + '_max') || trip) / 1000.0;
+					const label = text(stem + '_label');
+
+					push(sensors, {
+						id: basename(h) + '/' + basename(stem),
+						tech: label && lc(label) != 'temperature' ? label : tech,
+						net, wan: !!net && net == board?.network?.wan?.device,
+						temp: temp / 1000.0,
+						limit,
+						/* the chip's own "hot" trip, else 10 degrees under its limit */
+						hot: hot && hot / 1000.0 < limit ? hot / 1000.0 : (limit ? limit - 10 : 0)
+					});
+				}
+			}
+
+			return { sensors };
+		}
+	},
+
+	/* cake queues for the SQM page: `tc -s qdisc` as JSON, cake only */
+	sqm: {
+		call: function() {
+			const p = popen('tc -s -j qdisc show 2>/dev/null');
+			let all = [];
+
+			if (p) {
+				try { all = json(p.read('all')) ?? []; }
+				catch (e) { all = []; }
+
+				p.close();
+			}
+
+			return { qdiscs: filter(all, (q) => q.kind == 'cake') };
+		}
+	},
+
+	/* SFP/QSFP transceiver connector type from module EEPROM (SFF-8024),
+	 * cached per interface until link carrier or transition count changes */
+	sfp: {
+		call: function() {
+			const names = {
+				'0x01': 'SC', '0x06': 'Fiber Jack', '0x07': 'LC', '0x08': 'MT-RJ',
+				'0x09': 'MU', '0x0b': 'Optical pigtail', '0x0c': 'MPO 1x12',
+				'0x0d': 'MPO 2x16', '0x21': 'Copper pigtail', '0x22': 'RJ45',
+				'0x23': 'No separable connector'
+			};
+			const clean = (s) => {
+				const v = trim(replace(s ?? '', /[^\x20-\x7e]+/g, ''));
+				return length(v) ? v : null;
+			};
+			const sfp = {};
+
+			for (let p in glob('/sys/class/net/*')) {
+				const dev = basename(p);
+
+				if (!match(dev, /^[a-zA-Z0-9_-]+$/))
+					continue;
+
+				if (!match(dev, /^sfp/i) && !stat(p + '/of_node/sfp'))
+					continue;
+
+				const state = trim(readfile(p + '/carrier') ?? '') + ':' + trim(readfile(p + '/carrier_changes') ?? '');
+				const cached = sfpCache[dev];
+
+				if (cached && cached.state == state) {
+					if (cached.info)
+						sfp[dev] = cached.info;
+					continue;
+				}
+
+				let conn = null, vendor = null, part = null, label = null, copper = false;
+				const pr = popen('ethtool -m ' + dev + ' raw on 2>/dev/null');
+
+				if (pr) {
+					const raw = pr.read('all') ?? '';
+
+					pr.close();
+
+					if (length(raw) >= 3) {
+						const id = ord(raw, 0);
+						const qsfp = (id == 0x0c || id == 0x0d || id == 0x11);
+
+						conn = qsfp ? (length(raw) > 130 ? ord(raw, 130) : null) : ord(raw, 2);
+
+						if (qsfp) {
+							vendor = length(raw) >= 164 ? clean(substr(raw, 148, 16)) : null;
+							part = length(raw) >= 184 ? clean(substr(raw, 168, 16)) : null;
+							copper = (conn == 0x21 || conn == 0x22) ||
+								((conn == 0x00 || conn == 0x23) && length(raw) > 147 && (ord(raw, 147) >> 4) >= 0x0a);
+						}
+						else {
+							vendor = length(raw) >= 36 ? clean(substr(raw, 20, 16)) : null;
+							part = length(raw) >= 56 ? clean(substr(raw, 40, 16)) : null;
+							const ext = length(raw) > 36 ? ord(raw, 36) : 0;
+
+							copper = (conn == 0x21 || conn == 0x22) ||
+								((conn == 0x00 || conn == 0x23) && (
+									(length(raw) > 6 && (ord(raw, 6) & 0x08) != 0) ||
+									(length(raw) > 8 && (ord(raw, 8) & 0x04) != 0) ||
+									ext == 0x0b || ext == 0x0c || ext == 0x0d ||
+									ext == 0x16 || ext == 0x1c || ext == 0x1d || ext == 0x1e
+								));
+						}
+					}
+				}
+
+				/* fallback for ethtool builds without raw dump */
+				if (conn == null) {
+					const pt = popen('ethtool -m ' + dev + ' 2>/dev/null');
+
+					if (pt) {
+						const txt = pt.read('all') ?? '';
+
+						pt.close();
+
+						const mc = match(txt, /Connector\s*:\s*0x([0-9a-fA-F]+)(\s*\(([^)]+)\))?/);
+
+						if (mc) {
+							conn = hex(mc[1]);
+							label = clean(mc[3]);
+							copper = (conn == 0x21 || conn == 0x22) ||
+								((conn == 0x00 || conn == 0x23) && !!match(txt, /1000BASE-T|10GBASE-T|2\.5GBASE-T|5GBASE-T|Copper|Passive Cable/i));
+						}
+
+						const mv = match(txt, /Vendor name\s*:\s*([^\r\n]+)/);
+						const mp = match(txt, /Vendor PN\s*:\s*([^\r\n]+)/);
+
+						if (mv) vendor = clean(mv[1]);
+						if (mp) part = clean(mp[1]);
+					}
+				}
+
+				let info = null;
+
+				if (conn != null) {
+					const code = sprintf('0x%02x', conn);
+
+					info = {
+						connector: conn,
+						code,
+						name: names[code] ?? label,
+						copper,
+						vendor,
+						part
+					};
+					sfp[dev] = info;
+				}
+
+				sfpCache[dev] = { state, info };
+			}
+
+			return { sfp };
+		}
+	}
+};
+
+return { 'luci.aether': methods };
