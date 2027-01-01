@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>luci-theme-aether package feed</title>
+<style>
+	:root { color-scheme: light dark; }
+	body { max-width: 44rem; margin: 3rem auto; padding: 0 1rem; font: 16px/1.6 system-ui, sans-serif; }
+	pre { padding: 1rem; overflow-x: auto; border: 1px solid #8886; border-radius: 8px; }
+</style>
+<h1>luci-theme-aether package feed</h1>
+<p>A signed <code>apk</code> feed for OpenWrt 25.12. On the router:</p>
+<pre>wget -O /tmp/aether.sh https://mindwolf80.github.io/luci-theme-aether/setup.sh
+sh /tmp/aether.sh</pre>
+<p>Later versions then arrive with:</p>
+<pre>apk update &amp;&amp; apk upgrade luci-theme-aether</pre>
+<p>What <a href="setup.sh">setup.sh</a> does, the source and the manual steps are on
+<a href="https://github.com/mindwolf80/luci-theme-aether">GitHub</a>.</p>
+</html>

@@ -1,0 +1,107 @@
+{#
+ Aether theme for LuCI. Derived from luci-theme-bootstrap:
+ Copyright 2008 Steven Barth <steven@midlink.org>
+ Copyright 2012 David Menting <david@nut-bolt.nl>
+ Copyright 2008-2022 Jo-Philipp Wich <jo@mein.io>
+ Licensed to the public under the Apache License 2.0.
+-#}
+
+{%
+	import { getuid, getspnam } from 'luci.core';
+
+	const boardinfo = ubus.call('system', 'board') ?? {};
+
+	http.prepare_content('text/html; charset=UTF-8');
+-%}
+
+<!DOCTYPE html>
+<html lang="{{ dispatcher.lang }}" data-darkmode="true">
+	<head>
+		<meta charset="utf-8">
+		<title>{{ striptags(`${boardinfo.hostname ?? '?'}${dispatched?.title ? ` | ${_(dispatched.title)}` : ''}`) }}</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="theme-color" content="#05080f">
+		<meta name="darkreader-lock">
+		<script>
+			/* saved light mode, set before anything is drawn so nothing flashes */
+			try {
+				if (localStorage.getItem('aether.mode') == 'light') {
+					document.documentElement.setAttribute('data-darkmode', 'false');
+					document.querySelector('meta[name="theme-color"]').content = '#eef2f7';
+				}
+			}
+			catch (e) { /* storage unavailable: stays dark */ }
+		</script>
+		<link rel="stylesheet" href="{{ media }}/base.css">
+		<link rel="stylesheet" media="only screen and (max-width: 854px)" href="{{ media }}/mobile.css">
+		<link rel="stylesheet" href="{{ media }}/aether.css">
+		<link rel="icon" href="{{ media }}/logo.svg" sizes="any">
+		{% if (node?.css): %}
+		<link rel="stylesheet" href="{{ resource }}/{{ node.css }}">
+		{% endif %}
+		{% if (css): %}
+		<style title="text/css">{{ css }}</style>
+		{% endif %}
+		<script src="{{ dispatcher.build_url('admin/translations', dispatcher.lang) }}"></script>
+		<script src="{{ resource }}/cbi.js"></script>
+	</head>
+
+	<body class="lang_{{ dispatcher.lang }} {{ entityencode(striptags(node?.title ?? ''), true) }}{{ blank_page ? ' ae-blank' : '' }}" data-page="{{ entityencode(join('-', ctx.request_path), true) }}">
+		{% if (!blank_page): %}
+		<aside class="ae-side" id="ae-side">
+			<a class="ae-brand" href="/">
+				<img src="{{ media }}/logo.svg" alt="" width="34" height="34">
+				<span>
+					<strong>{{ striptags(boardinfo.hostname ?? '?') }}</strong>
+					<small>{{ striptags(`${boardinfo.release?.distribution ?? 'OpenWrt'} ${boardinfo.release?.version ?? ''}`) }}</small>
+				</span>
+			</a>
+			<ul class="ae-modes" id="modemenu" style="display:none"></ul>
+			<nav id="topmenu" aria-label="{{ _('Navigation') }}"></nav>
+			<div class="ae-badge">
+				<span>{{ striptags(boardinfo.model ?? '?') }}</span>
+				<span>{{ striptags(boardinfo.release?.target ?? '?') }}</span>
+				<span>Linux {{ striptags(boardinfo.kernel ?? '?') }}</span>
+			</div>
+		</aside>
+		<div class="ae-scrim" id="ae-scrim"></div>
+
+		<div class="ae-main">
+			<div class="ae-top" role="banner">
+				<button type="button" class="ae-burger" id="ae-burger" aria-label="{{ _('Navigation') }}" aria-controls="ae-side" aria-expanded="false"><i></i><i></i><i></i></button>
+				<div class="ae-title" id="ae-title">{{ dispatched?.title ? striptags(_(dispatched.title)) : '' }}</div>
+				<div id="indicators"></div>
+				<button type="button" class="ae-mode" id="ae-mode"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></g><path class="moon" d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></svg></button>
+				<button type="button" class="ae-jump" id="ae-jump"><span>{{ _('Quick jump') }}</span><kbd>Ctrl K</kbd></button>
+			</div>
+
+			<div id="maincontent" class="container">
+				{% if (getuid() == 0 && getspnam('root')?.pwdp === ''): %}
+					<div class="alert-message warning">
+						<h4>{{ _('No password set!') }}</h4>
+						<p>{{ _('There is no password set on this router. Please configure a root password to protect the web interface.') }}</p>
+						{% if (dispatcher.lookup("admin/system/admin")): %}
+						  <div class="right"><a class="btn" href="{{ dispatcher.build_url("admin/system/admin") }}">{{ _('Go to password configuration...') }}</a></div>
+						{% endif %}
+					</div>
+				{% endif %}
+
+				{% if (boardinfo.rootfs_type == "initramfs"): %}
+					<div class="alert-message warning">
+						<h4>{{ _('System running in recovery (initramfs) mode.') }}</h4>
+						<p>{{ _('No changes to settings will be stored and are lost after rebooting. This mode should only be used to install a firmware upgrade') }}</p>
+						{% if (dispatcher.lookup("admin/system/flash")): %}
+						  <div class="right"><a class="btn" href="{{ dispatcher.build_url("admin/system/flash") }}">{{ _('Go to firmware upgrade...') }}</a></div>
+						{% endif %}
+					</div>
+				{% endif %}
+
+				<noscript>
+					<div class="alert-message warning">
+						<h4>{{ _('JavaScript required!') }}</h4>
+						<p>{{ _('You must enable JavaScript in your browser or LuCI will not work properly.') }}</p>
+					</div>
+				</noscript>
+
+				<div id="tabmenu" style="display:none"></div>
+		{% endif %}

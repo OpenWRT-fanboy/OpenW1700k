@@ -1,0 +1,69 @@
+{
+	"luci-theme-aether": {
+		"description": "Grant read access to the Aether overview counters",
+		"read": {
+			"file": {
+				"/etc/board.json": [
+					"read"
+				],
+				"/proc/stat": [
+					"read"
+				],
+				"/proc/sys/net/netfilter/nf_conntrack_count": [
+					"read"
+				],
+				"/proc/sys/net/netfilter/nf_conntrack_max": [
+					"read"
+				],
+				"/sys/devices/virtual/thermal/thermal_zone0/temp": [
+					"read"
+				]
+			},
+			"ubus": {
+				"file": [
+					"read"
+				],
+				"iwinfo": [
+					"assoclist",
+					"scan",
+					"survey"
+				],
+				"luci": [
+					"getBuiltinEthernetPorts",
+					"getConntrackList",
+					"getSwconfigPortState"
+				],
+				"luci.aether": [
+					"hosts",
+					"sensors",
+					"sfp",
+					"sqm"
+				],
+				"luci-rpc": [
+					"getDHCPLeases",
+					"getHostHints",
+					"getNetworkDevices",
+					"getWirelessDevices"
+				],
+				"network.interface": [
+					"dump"
+				],
+				"network.rrdns": [
+					"lookup"
+				],
+				"rc": [
+					"list"
+				],
+				"system": [
+					"info"
+				],
+				"luci.wireguard": [
+					"getWgInstances"
+				],
+				"mwan3": [
+					"status"
+				]
+			}
+		}
+	}
+}

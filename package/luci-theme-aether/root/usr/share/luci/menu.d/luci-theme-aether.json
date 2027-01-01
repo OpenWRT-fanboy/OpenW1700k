@@ -1,0 +1,65 @@
+{
+	"admin/status/realtime/load": {
+		"title": "Load",
+		"order": 1,
+		"action": {
+			"type": "view",
+			"path": "aether/rt"
+		}
+	},
+	"admin/status/realtime/bandwidth": {
+		"title": "Bandwidth",
+		"order": 2,
+		"action": {
+			"type": "view",
+			"path": "aether/rt"
+		}
+	},
+	"admin/status/realtime/wireless": {
+		"title": "Wireless",
+		"order": 3,
+		"action": {
+			"type": "view",
+			"path": "aether/rt"
+		},
+		"depends": {
+			"uci": {
+				"wireless": {
+					"@wifi-device": true
+				}
+			}
+		}
+	},
+	"admin/status/realtime/connections": {
+		"title": "Connections",
+		"order": 4,
+		"action": {
+			"type": "view",
+			"path": "aether/rt"
+		}
+	},
+	"admin/status/realtime/temperature": {
+		"title": "Temperature",
+		"order": 5,
+		"action": {
+			"type": "view",
+			"path": "aether/rt"
+		},
+		"depends": {
+			"acl": [
+				"luci-theme-aether"
+			]
+		}
+	},
+	"admin/system/crontab": {
+		"title": "Scheduled Tasks",
+		"order": 46,
+		"action": {
+			"type": "view",
+			"path": "aether/cron"
+		},
+		"depends": {
+			"acl": [ "luci-mod-system-cron" ]
+		}
+	}
+}
