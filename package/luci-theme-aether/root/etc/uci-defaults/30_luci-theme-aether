@@ -1,0 +1,10 @@
+#!/bin/sh
+# Register the theme. The active theme is left alone: pick Aether under
+# System -> System -> Language and Style.
+
+if ! uci -q get luci.themes.Aether >/dev/null; then
+	uci set luci.themes.Aether=/luci-static/aether
+	uci commit luci
+fi
+
+exit 0

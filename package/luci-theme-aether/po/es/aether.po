@@ -1,0 +1,1515 @@
+# Spanish texts of the Aether theme. Words that LuCI translates itself, such as
+# "Device" or "Memory", are left to LuCI and not repeated here.
+msgid ""
+msgstr ""
+"Project-Id-Version: luci-theme-aether\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:505
+msgid "%d connection"
+msgid_plural "%d connections"
+msgstr[0] "%d conexión"
+msgstr[1] "%d conexiones"
+
+#: htdocs/luci-static/resources/aether-dash.js:412
+#: htdocs/luci-static/resources/view/aether/rt.js:180
+msgid "%d core"
+msgid_plural "%d cores"
+msgstr[0] "%d núcleo"
+msgstr[1] "%d núcleos"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:448
+msgid "%d device"
+msgid_plural "%d devices"
+msgstr[0] "%d equipo"
+msgstr[1] "%d equipos"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:165
+#: htdocs/luci-static/resources/view/aether/cron.js:352
+msgid "%d hours"
+msgstr "%d horas"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:167
+#: htdocs/luci-static/resources/view/aether/cron.js:354
+msgid "%d minutes"
+msgstr "%d minutos"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:451
+msgid "%d%% busy"
+msgstr "%d%% ocupado"
+
+#: htdocs/luci-static/resources/aether-dash.js:782
+#: htdocs/luci-static/resources/aether-dash.js:783
+msgid "%s (%s packets)"
+msgstr "%s (%s paquetes)"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:352
+msgid "%s / 10 • %d network"
+msgid_plural "%s / 10 • %d networks"
+msgstr[0] "%s / 10 • %d red"
+msgstr[1] "%s / 10 • %d redes"
+
+#: htdocs/luci-static/resources/aether-dash.js:779
+msgid "%s Mbit/s, full duplex"
+msgstr "%s Mbit/s, dúplex completo"
+
+#: htdocs/luci-static/resources/aether-dash.js:779
+msgid "%s Mbit/s, half duplex"
+msgstr "%s Mbit/s, semidúplex"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:446
+msgid "%s airtime"
+msgstr "%s: uso del canal"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:43
+msgid "%s and %s"
+msgstr "%s y %s"
+
+#: htdocs/luci-static/resources/aether-dash.js:777
+msgid "%s in %s"
+msgstr "%s en %s"
+
+#: htdocs/luci-static/resources/aether-dash.js:785
+#: htdocs/luci-static/resources/aether-dash.js:786
+msgid "%s in, %s out"
+msgstr "%s entrada, %s salida"
+
+#: htdocs/luci-static/resources/aether-lib.js:150
+msgid "%s port"
+msgstr "Puerto %s"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:325
+msgid "%s, now on %s"
+msgstr "%s, ahora en %s"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:247
+msgid "(off)"
+msgstr "(desactivada)"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:116
+msgid "(skipped in shorter months)"
+msgstr "(se omite en los meses más cortos)"
+
+#: htdocs/luci-static/resources/aether-dash.js:1115
+msgid "+%d more"
+msgstr "+%d más"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:460
+msgid "About signal and airtime"
+msgstr "Acerca de la señal y el uso del canal"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:474
+msgid "About suggested channels"
+msgstr "Acerca de los canales sugeridos"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:437
+#: htdocs/luci-static/resources/view/aether/rt.js:462
+msgid "Above noise"
+msgstr "Sobre el ruido"
+
+#: htdocs/luci-static/resources/aether-dash.js:123
+#: htdocs/luci-static/resources/aether-dash.js:180
+#: htdocs/luci-static/resources/view/aether/rt.js:489
+msgid "Active Connections"
+msgstr "Conexiones activas"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:230
+msgid "Add a task"
+msgstr "Añadir una tarea"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:231
+msgid "Add task"
+msgstr "Añadir tarea"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:566
+msgid "Addresses"
+msgstr "Direcciones"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:463
+msgid "Airtime"
+msgstr "Uso del canal"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:566
+msgid "All connections"
+msgstr "Todas las conexiones"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:244
+msgid "All of %s"
+msgstr "Todo %s"
+
+#: htdocs/luci-static/resources/view/aether/sysauth.js:11
+msgid "Authorization Required"
+msgstr ""
+
+#: root/usr/share/luci/menu.d/luci-theme-aether.json:11
+msgid "Bandwidth"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/aether/rt.js:199
+msgid "CPU cores"
+msgstr "Núcleos de la CPU"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:149
+msgid "CPU now"
+msgstr "CPU ahora"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:219
+msgid "Cancel"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/aether/cron.js:249
+msgid "Change"
+msgstr "Cambiar"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:230
+msgid "Change this task"
+msgstr "Cambiar esta tarea"
+
+#: htdocs/luci-static/resources/aether-dash.js:1184
+msgid "Channel"
+msgstr "Canal"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:351
+msgid "Channel %d"
+msgstr "Canal %d"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:351
+msgid "Channel %d (now)"
+msgstr "Canal %d (ahora)"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:350
+msgid "Channel %d is only slightly clearer, not worth a move."
+msgstr "El canal %d está solo un poco más despejado; no merece la pena cambiar."
+
+#: htdocs/luci-static/resources/view/aether/rt.js:348
+msgid "Channel %s overlaps its neighbours. 1, 6 and 11 do not."
+msgstr "El canal %s se solapa con los vecinos. El 1, el 6 y el 11 no."
+
+#: htdocs/luci-static/resources/view/aether/rt.js:477
+msgid "Channels 52 to 144 are shared with weather and military radar. The router must listen for at least a minute before using one, and must leave at once if it hears radar, so Wi-Fi can drop briefly. In return they are often the quietest."
+msgstr "Los canales 52 a 144 se comparten con radares meteorológicos y militares. El router debe escuchar al menos un minuto antes de usar uno y abandonarlo de inmediato si detecta un radar, así que el Wi-Fi puede cortarse un momento. A cambio, suelen ser los más tranquilos."
+
+#: htdocs/luci-static/resources/aether-dash.js:124
+#: htdocs/luci-static/resources/aether-dash.js:181
+msgid "Clients"
+msgstr "Clientes"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:461
+msgid "Closer to zero is stronger. Above -60 dBm is strong, -60 to -70 is fair, and below -70 a device may slow down or drop."
+msgstr "Cuanto más cerca de cero, más fuerte. Por encima de -60 dBm es fuerte, de -60 a -70 es aceptable y por debajo de -70 un dispositivo puede ir lento o desconectarse."
+
+#: htdocs/luci-static/resources/aether-dash.js:787
+msgid "Collisions"
+msgstr "Colisiones"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:176
+msgid "Command"
+msgstr "Comando"
+
+#: htdocs/luci-static/resources/aether-dash.js:758
+#: htdocs/luci-static/resources/aether-dash.js:901
+#: htdocs/luci-static/resources/aether-dash.js:1089
+#: htdocs/luci-static/resources/aether-dash.js:1159
+#: htdocs/luci-static/resources/aether-dash.js:1202
+msgid "Connected"
+msgstr "Conectado"
+
+#: htdocs/luci-static/resources/aether-dash.js:1163
+msgid "Connection"
+msgstr "Conexión"
+
+#: htdocs/luci-static/resources/aether-dash.js
+msgid "Also seen on"
+msgstr "También visto en"
+
+#: root/usr/share/luci/menu.d/luci-theme-aether.json:34
+msgid "Connections"
+msgstr "Conexiones"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:182
+#: htdocs/luci-static/resources/view/aether/rt.js:203
+msgid "Core %d"
+msgstr "Núcleo %d"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:297
+msgid "Could not save the schedule: %s"
+msgstr "No se pudo guardar la programación: %s"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:178
+msgid "Date"
+msgstr "Fecha"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:164
+msgid "Day %d"
+msgstr "Día %d"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:116
+msgid "Day %d of every month at %s"
+msgstr "El día %d de cada mes, %s"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:177
+msgid "Days"
+msgstr "Días"
+
+#: htdocs/luci-static/resources/aether-dash.js:1181
+#: htdocs/luci-static/resources/view/aether/rt.js:437
+msgid "Device"
+msgstr "Dispositivo"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:481
+msgid "Devices"
+msgstr "Dispositivos"
+
+#: htdocs/luci-static/resources/aether-dash.js:1181
+msgid "Devices on it"
+msgstr "Dispositivos en él"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:222
+msgid "Discard"
+msgstr "Descartar"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:176
+msgid "Do what"
+msgstr "Qué hacer"
+
+#: htdocs/luci-static/resources/aether-tiles.js:46
+msgid "Done"
+msgstr "Listo"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:214
+msgid "Download now"
+msgstr "Descarga ahora"
+
+#: htdocs/luci-static/resources/aether-tiles.js:43
+msgid "Drag a tile by its name to move it. The layout is kept in this browser."
+msgstr "Arrastre una tarjeta por su nombre para moverla. El diseño se guarda en este navegador."
+
+#: htdocs/luci-static/resources/aether-lib.js:163
+msgid "Drive"
+msgstr "Disco"
+
+#: htdocs/luci-static/resources/aether-dash.js:786
+msgid "Dropped"
+msgstr "Descartados"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:372
+msgid "Edit as text (crontab)"
+msgstr "Editar como texto (crontab)"
+
+#: htdocs/luci-static/resources/aether-tiles.js:49
+msgid "Edit layout"
+msgstr "Editar diseño"
+
+#: htdocs/luci-static/resources/aether-dash.js:785
+msgid "Errors"
+msgstr "Errores"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:109
+msgid "Every %d hours"
+msgstr "Cada %d horas"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:107
+msgid "Every %d minutes"
+msgstr "Cada %d minutos"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:114
+msgid "Every %s at %s"
+msgstr "Cada %s, %s"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:161
+msgid "Every day"
+msgstr "Todos los días"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:111
+#: htdocs/luci-static/resources/view/aether/cron.js:113
+msgid "Every day at %s"
+msgstr "Todos los días, %s"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:162
+msgid "Every few hours"
+msgstr "Cada varias horas"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:162
+msgid "Every few minutes"
+msgstr "Cada varios minutos"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:109
+#: htdocs/luci-static/resources/view/aether/cron.js:165
+msgid "Every hour"
+msgstr "Cada hora"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:305
+msgid "Every link"
+msgstr "Todos los enlaces"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:107
+#: htdocs/luci-static/resources/view/aether/cron.js:119
+msgid "Every minute"
+msgstr "Cada minuto"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:490
+msgid "Filter by address, name or port"
+msgstr "Filtrar por dirección, nombre o puerto"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:490
+msgid "Filter connections"
+msgstr "Filtrar conexiones"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:334
+msgid "Fine for now"
+msgstr "Bien por ahora"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:504
+msgid "From"
+msgstr ""
+
+#: htdocs/luci-static/resources/aether-dash.js:1201
+msgid "Gateway"
+msgstr ""
+
+#: ucode/template/themes/aether/header.ut:94
+msgid "Go to firmware upgrade..."
+msgstr ""
+
+#: ucode/template/themes/aether/header.ut:84
+msgid "Go to password configuration..."
+msgstr ""
+
+#: root/usr/share/rpcd/acl.d/luci-theme-aether.json:3
+msgid "Grant read access to the Aether overview counters"
+msgstr "Conceder acceso de lectura a los contadores de la vista general de Aether"
+
+#: htdocs/luci-static/resources/aether-tiles.js:234
+msgid "Hide %s"
+msgstr "Ocultar %s"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:478
+msgid "Hotspots from devices on your Wi-Fi, such as a Roku, follow your channel and are not counted."
+msgstr "Los puntos de acceso de dispositivos conectados a su Wi-Fi, como un Roku, siguen su canal y no se cuentan."
+
+#: htdocs/luci-static/resources/view/aether/cron.js:178
+#: htdocs/luci-static/resources/view/aether/cron.js:179
+msgid "How far apart"
+msgstr "Con qué intervalo"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:462
+msgid "How far the signal stands out from the background. 25 dB or more is comfortable."
+msgstr "Cuánto destaca la señal sobre el ruido de fondo. Con 25 dB o más va sobrada."
+
+#: htdocs/luci-static/resources/view/aether/rt.js:463
+msgid "How much of the time the channel is in use by anyone, neighbours included. Wi-Fi takes turns, so a busy channel is slow even with a strong signal."
+msgstr "Qué parte del tiempo está en uso el canal por cualquiera, vecinos incluidos. En el Wi-Fi se habla por turnos, así que un canal ocupado es lento aunque la señal sea fuerte."
+
+#: htdocs/luci-static/resources/view/aether/cron.js:367
+msgid "How often"
+msgstr "Con qué frecuencia"
+
+#: htdocs/luci-static/resources/aether-dash.js:777
+msgid "Interface"
+msgstr "Interfaz"
+
+#: htdocs/luci-static/resources/aether-dash.js:1190
+#: htdocs/luci-static/resources/aether-dash.js:1206
+msgid "Interface settings"
+msgstr "Ajustes de interfaces"
+
+#: htdocs/luci-static/resources/aether-dash.js:202
+#: htdocs/luci-static/resources/aether-dash.js:1089
+#: htdocs/luci-static/resources/aether-dash.js:1197
+#: htdocs/luci-static/resources/view/aether/rt.js:240
+msgid "Internet"
+msgstr "Internet"
+
+#: htdocs/luci-static/resources/aether-dash.js:1200
+msgid "Internet traffic"
+msgstr "Tráfico de Internet"
+
+#: ucode/template/themes/aether/sysauth.ut:32
+msgid "Invalid username and/or password! Please try again."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/aether/rt.js:350
+msgid "It is the clearest of the three."
+msgstr "Es el más despejado de los tres."
+
+#: htdocs/luci-static/resources/view/aether/rt.js:349
+msgid "It scores %s against %s for where you are."
+msgstr "Obtiene %s frente a %s del canal actual."
+
+#: ucode/template/themes/aether/header.ut:101
+msgid "JavaScript required!"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/aether/rt.js:476
+msgid "Judged on how busy your current channel is. The radio may refuse to look at other channels while it is in use, so they cannot be compared from here."
+msgstr "Se valora según lo ocupado que está el canal actual. La radio puede negarse a mirar otros canales mientras está en uso, así que no se pueden comparar desde aquí."
+
+#: htdocs/luci-static/resources/menu-aether.js:215
+msgid "Jump to a page"
+msgstr "Ir a una página"
+
+#: htdocs/luci-static/resources/menu-aether.js:212
+msgid "Jump to a page…"
+msgstr "Ir a una página…"
+
+#: htdocs/luci-static/resources/aether-dash.js:1200
+msgid "LAN address"
+msgstr "Dirección LAN"
+
+#: htdocs/luci-static/resources/aether-dash.js:1170
+msgid "Lease left"
+msgstr "Concesión restante"
+
+#: htdocs/luci-static/resources/aether-dash.js:779
+#: htdocs/luci-static/resources/aether-dash.js:1203
+msgid "Link"
+msgstr "Enlace"
+
+#: htdocs/luci-static/resources/aether-dash.js:788
+msgid "Link changes"
+msgstr "Cambios de enlace"
+
+#: htdocs/luci-static/resources/aether-dash.js:1158
+#: htdocs/luci-static/resources/view/aether/rt.js:437
+msgid "Link rate"
+msgstr "Velocidad de enlace"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:341
+msgid "Listening for neighbouring networks."
+msgstr "Escuchando las redes vecinas."
+
+#: htdocs/luci-static/resources/view/aether/rt.js:300
+msgid "Live traffic"
+msgstr "Tráfico en vivo"
+
+#: root/usr/share/luci/menu.d/luci-theme-aether.json:3
+msgid "Load"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/aether/rt.js:149
+msgid "Load, 1 minute"
+msgstr "Carga, 1 minuto"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:149
+msgid "Load, 15 minutes"
+msgstr "Carga, 15 minutos"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:149
+msgid "Load, 5 minutes"
+msgstr "Carga, 5 minutos"
+
+#: ucode/template/themes/aether/sysauth.ut:40
+msgid "Loading view…"
+msgstr ""
+
+#: ucode/template/themes/aether/sysauth.ut:36
+msgid "Log in"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/aether/sysauth.js:27
+msgid "Logging in…"
+msgstr ""
+
+#: ucode/template/themes/aether/footer.ut:13
+msgid "Lua compatibility mode active"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/aether/rt.js:332
+msgid "Measuring"
+msgstr "Midiendo"
+
+#: htdocs/luci-static/resources/aether-dash.js:122
+#: htdocs/luci-static/resources/aether-dash.js:179
+#: htdocs/luci-static/resources/aether-dash.js:229
+msgid "Memory"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/aether/cron.js:179
+msgid "Minute, hour, date, month, weekday"
+msgstr "Minuto, hora, día, mes, día de la semana"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:178
+msgid "Minutes past the hour"
+msgstr "Minutos después de la hora"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:199
+msgid "Minutes past the hour go from 0 to 59."
+msgstr "Los minutos van de 0 a 59."
+
+#: htdocs/luci-static/resources/view/aether/rt.js:565
+msgid "Most connections"
+msgstr "Más conexiones"
+
+#: htdocs/luci-static/resources/aether-tiles.js:232
+msgid "Move %s earlier"
+msgstr "Mover %s hacia atrás"
+
+#: htdocs/luci-static/resources/aether-tiles.js:233
+msgid "Move %s later"
+msgstr "Mover %s hacia delante"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:504
+msgid "Moved"
+msgstr "Transferido"
+
+#: htdocs/luci-static/resources/aether-dash.js:784
+msgid "Multicast"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/aether/cron.js:162
+msgid "My own cron timing"
+msgstr "Mi propio horario cron"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:566
+msgid "Names"
+msgstr "Nombres"
+
+#: ucode/template/themes/aether/header.ut:60
+#: ucode/template/themes/aether/header.ut:71
+msgid "Navigation"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/aether/rt.js:437
+msgid "Network"
+msgstr "Red"
+
+#: htdocs/luci-static/resources/aether-dash.js:194
+#: htdocs/luci-static/resources/aether-dash.js:196
+#: htdocs/luci-static/resources/aether-dash.js:1036
+msgid "Network map"
+msgstr "Mapa de red"
+
+#: htdocs/luci-static/resources/aether-dash.js:778
+msgid "Networks"
+msgstr "Redes"
+
+#: htdocs/luci-static/resources/aether-dash.js:570
+msgid "No Wi-Fi networks are up"
+msgstr "No hay redes Wi-Fi activas"
+
+#: ucode/template/themes/aether/header.ut:92
+msgid "No changes to settings will be stored and are lost after rebooting. This mode should only be used to install a firmware upgrade"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/aether/rt.js:437
+msgid "No devices on Wi-Fi"
+msgstr "No hay dispositivos en el Wi-Fi"
+
+#: htdocs/luci-static/resources/menu-aether.js:235
+msgid "No entries available"
+msgstr ""
+
+#: ucode/template/themes/aether/header.ut:81
+msgid "No password set!"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/aether/cron.js:254
+msgid "Nothing is scheduled."
+msgstr "No hay nada programado."
+
+#: htdocs/luci-static/resources/view/aether/rt.js:504
+msgid "Nothing matches"
+msgstr "Sin coincidencias"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:161
+msgid "On certain weekdays"
+msgstr "Ciertos días de la semana"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:161
+msgid "Once a month"
+msgstr "Una vez al mes"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:559
+msgid "Open connections"
+msgstr "Conexiones abiertas"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:489
+#: htdocs/luci-static/resources/view/aether/rt.js:562
+msgid "Other"
+msgstr "Otros"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:119
+msgid "Own timing: %s"
+msgstr "Horario propio: %s"
+
+#: ucode/template/themes/aether/sysauth.ut:19
+msgid "Password"
+msgstr ""
+
+#: htdocs/luci-static/resources/aether-dash.js:169
+#: htdocs/luci-static/resources/aether-dash.js:171
+#: htdocs/luci-static/resources/view/aether/rt.js:641
+#: htdocs/luci-static/resources/view/aether/rt.js:643
+msgid "Pause"
+msgstr "Pausar"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:214
+msgid "Peak, last minute"
+msgstr "Máximo, último minuto"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:193
+msgid "Pick a service."
+msgstr "Elija un servicio."
+
+#: htdocs/luci-static/resources/view/aether/cron.js:195
+msgid "Pick a time."
+msgstr "Elija una hora."
+
+#: htdocs/luci-static/resources/view/aether/cron.js:197
+msgid "Pick at least one day."
+msgstr "Elija al menos un día."
+
+#: htdocs/luci-static/resources/aether-dash.js:169
+#: htdocs/luci-static/resources/aether-dash.js:171
+#: htdocs/luci-static/resources/view/aether/rt.js:641
+msgid "Play"
+msgstr "Reanudar"
+
+#: htdocs/luci-static/resources/aether-dash.js:229
+msgid "Port status"
+msgstr ""
+
+#: htdocs/luci-static/resources/aether-dash.js:182
+#: htdocs/luci-static/resources/aether-dash.js:184
+msgid "Ports"
+msgstr ""
+
+#: htdocs/luci-static/resources/aether-lib.js:160
+msgid "Processor"
+msgstr "Procesador"
+
+#: htdocs/luci-static/resources/aether-dash.js:1201
+msgid "Public IP"
+msgstr "IP pública"
+
+#: ucode/template/themes/aether/header.ut:75
+msgid "Quick jump"
+msgstr "Ir a"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:477
+msgid "Radar (DFS) channels, 5 GHz only"
+msgstr "Canales con radar (DFS), solo 5 GHz"
+
+#: htdocs/luci-static/resources/aether-dash.js:782
+msgid "Received"
+msgstr "Recibido"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:24
+msgid "Reconnect the internet"
+msgstr "Reconectar Internet"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:159
+msgid "Reload"
+msgstr "Recargar"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:128
+msgid "Reload %s"
+msgstr "Recargar %s"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:25
+msgid "Reload or restart a service"
+msgstr "Recargar o reiniciar un servicio"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:250
+msgid "Remove"
+msgstr ""
+
+#: htdocs/luci-static/resources/aether-dash.js:1174
+msgid "Reserve address"
+msgstr "Reservar dirección"
+
+#: htdocs/luci-static/resources/aether-tiles.js:45
+msgid "Reset"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/aether/cron.js:159
+msgid "Restart"
+msgstr "Reiniciar"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:128
+msgid "Restart %s"
+msgstr "Reiniciar %s"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:21
+msgid "Restart Wi-Fi"
+msgstr "Reiniciar el Wi-Fi"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:20
+#: htdocs/luci-static/resources/view/aether/cron.js:130
+msgid "Restart the router"
+msgstr "Reiniciar el router"
+
+#: htdocs/luci-static/resources/aether-dash.js:1085
+#: htdocs/luci-static/resources/aether-dash.js:1197
+msgid "Router"
+msgstr "Router"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:132
+msgid "Run a command"
+msgstr "Ejecutar un comando"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:26
+msgid "Run my own command"
+msgstr "Ejecutar mi propio comando"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:231
+msgid "Save change"
+msgstr "Guardar cambio"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:221
+msgid "Save text"
+msgstr "Guardar texto"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:221
+msgid "Saved."
+msgstr "Guardado."
+
+#: htdocs/luci-static/resources/view/aether/rt.js:473
+msgid "Scan again"
+msgstr "Buscar de nuevo"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:341
+msgid "Scanning"
+msgstr "Buscando"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:362
+#: root/usr/share/luci/menu.d/luci-theme-aether.json:55
+msgid "Scheduled Tasks"
+msgstr "Tareas programadas"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:363
+msgid "Scheduled now"
+msgstr "Programadas ahora"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:475
+msgid "Scored from the networks heard nearby: fewer and weaker ones score higher. Only 1, 6 and 11 are offered because they do not overlap. A move is suggested only when it is clearly better."
+msgstr "Se puntúa según las redes que se oyen cerca: cuantas menos y más débiles, mejor nota. Solo se ofrecen el 1, el 6 y el 11 porque no se solapan. Se sugiere cambiar solo cuando es claramente mejor."
+
+#: htdocs/luci-static/resources/aether-dash.js:783
+msgid "Sent"
+msgstr "Enviado"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:176
+msgid "Service"
+msgstr "Servicio"
+
+#: htdocs/luci-static/resources/aether-tiles.js:175
+msgid "Show %s"
+msgstr "Mostrar %s"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:505
+msgid "Showing the 100 largest of %d"
+msgstr "Se muestran las 100 mayores de %d"
+
+#: htdocs/luci-static/resources/aether-dash.js:1157
+#: htdocs/luci-static/resources/view/aether/rt.js:437
+#: htdocs/luci-static/resources/view/aether/rt.js:461
+msgid "Signal"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/aether/rt.js:459
+msgid "Signal of each device"
+msgstr "Señal de cada dispositivo"
+
+#: htdocs/luci-static/resources/aether-dash.js:1160
+msgid "Since joining"
+msgstr "Desde que se conectó"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:214
+msgid "Since start"
+msgstr "Desde el arranque"
+
+#: htdocs/luci-static/resources/aether-dash.js:1200
+msgid "Speed shown"
+msgstr "Velocidad mostrada"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:159
+msgid "Start"
+msgstr "Iniciar"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:128
+msgid "Start %s"
+msgstr "Iniciar %s"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:334
+#: htdocs/luci-static/resources/view/aether/rt.js:347
+msgid "Stay on %s"
+msgstr "Quédese en el %s"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:159
+msgid "Stop"
+msgstr "Detener"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:128
+msgid "Stop %s"
+msgstr "Detener %s"
+
+#: htdocs/luci-static/resources/aether-dash.js:229
+msgid "Storage"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/aether/rt.js:471
+msgid "Suggested channel"
+msgstr "Canal sugerido"
+
+#: htdocs/luci-static/resources/menu-aether.js:28
+msgid "Switch to dark mode"
+msgstr "Cambiar a modo oscuro"
+
+#: htdocs/luci-static/resources/menu-aether.js:28
+msgid "Switch to light mode"
+msgstr "Cambiar a modo claro"
+
+#: htdocs/luci-static/resources/aether-dash.js:229
+msgid "System"
+msgstr "Sistema"
+
+#: ucode/template/themes/aether/header.ut:91
+msgid "System running in recovery (initramfs) mode."
+msgstr ""
+
+#: htdocs/luci-static/resources/aether-dash.js:1206
+msgid "System settings"
+msgstr "Ajustes del sistema"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:321
+msgid "Task added."
+msgstr "Tarea añadida."
+
+#: htdocs/luci-static/resources/view/aether/cron.js:319
+msgid "Task changed."
+msgstr "Tarea cambiada."
+
+#: htdocs/luci-static/resources/view/aether/cron.js:250
+msgid "Task removed."
+msgstr "Tarea eliminada."
+
+#: htdocs/luci-static/resources/view/aether/cron.js:248
+msgid "Task turned off."
+msgstr "Tarea desactivada."
+
+#: htdocs/luci-static/resources/view/aether/cron.js:248
+msgid "Task turned on."
+msgstr "Tarea activada."
+
+#: htdocs/luci-static/resources/aether-dash.js:229
+#: root/usr/share/luci/menu.d/luci-theme-aether.json:42
+msgid "Temperature"
+msgstr "Temperatura"
+
+#: htdocs/luci-static/resources/aether-dash.js:210
+#: htdocs/luci-static/resources/aether-dash.js:212
+msgid "Temperatures"
+msgstr "Temperaturas"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:599
+msgid "Temperatures, last 3 minutes"
+msgstr "Temperaturas, últimos 3 minutos"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:211
+msgid "That needs five valid cron fields, such as 30 3 * * 1-5."
+msgstr "Hacen falta cinco campos cron válidos, como 30 3 * * 1-5."
+
+#: htdocs/luci-static/resources/view/aether/rt.js:335
+msgid "The air here is %d%% busy."
+msgstr "El canal está ocupado al %d%%."
+
+#: htdocs/luci-static/resources/view/aether/cron.js:283
+msgid "The schedule was changed somewhere else, so nothing was saved. The list now shows the current one."
+msgstr "La programación se cambió en otro lugar, así que no se guardó nada. La lista muestra ahora la actual."
+
+#: ucode/template/themes/aether/header.ut:82
+msgid "There is no password set on this router. Please configure a root password to protect the web interface."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/aether/cron.js:177
+msgid "Time"
+msgstr "Hora"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:365
+msgid "Times use the router's clock"
+msgstr "Las horas son las del reloj del router"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:504
+msgid "To"
+msgstr ""
+
+#: htdocs/luci-static/resources/aether-dash.js:1187
+#: htdocs/luci-static/resources/aether-dash.js:1204
+msgid "Total"
+msgstr "Total"
+
+#: htdocs/luci-static/resources/aether-dash.js:1166
+msgid "Traffic"
+msgstr "Tráfico"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:437
+msgid "Traffic now"
+msgstr "Tráfico ahora"
+
+#: htdocs/luci-static/resources/aether-dash.js:144
+msgid "Traffic of the selected item"
+msgstr "Tráfico del elemento seleccionado"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:347
+msgid "Try channel %d"
+msgstr "Pruebe el canal %d"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:22
+msgid "Turn Wi-Fi off"
+msgstr "Apagar el Wi-Fi"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:23
+msgid "Turn Wi-Fi on"
+msgstr "Encender el Wi-Fi"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:248
+msgid "Turn off"
+msgstr "Desactivar"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:248
+msgid "Turn on"
+msgstr "Activar"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:504
+msgid "Type"
+msgstr ""
+
+#: htdocs/luci-static/resources/view/aether/cron.js:193
+msgid "Type the command to run."
+msgstr "Escriba el comando que se ejecutará."
+
+#: htdocs/luci-static/resources/view/aether/cron.js:294
+msgid "Undo"
+msgstr "Deshacer"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:293
+msgid "Undone."
+msgstr "Deshecho."
+
+#: htdocs/luci-static/resources/view/aether/rt.js:214
+msgid "Upload now"
+msgstr "Subida ahora"
+
+#: ucode/template/themes/aether/sysauth.ut:13
+msgid "Username"
+msgstr ""
+
+#: htdocs/luci-static/resources/aether-lib.js:150
+msgid "WAN port"
+msgstr "Puerto WAN"
+
+#: htdocs/luci-static/resources/aether-dash.js:140
+msgid "WAN speed"
+msgstr "Velocidad WAN"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:235
+msgid "Waits 70 seconds first, so a wrong clock after start-up cannot set off a second restart."
+msgstr "Espera 70 segundos antes, para que un reloj equivocado tras el arranque no provoque un segundo reinicio."
+
+#: htdocs/luci-static/resources/view/aether/rt.js:332
+msgid "Watching how busy this channel is."
+msgstr "Observando lo ocupado que está este canal."
+
+#: htdocs/luci-static/resources/view/aether/cron.js:113
+msgid "Weekdays at %s"
+msgstr "De lunes a viernes, %s"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:113
+msgid "Weekends at %s"
+msgstr "Fines de semana, %s"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:205
+msgid "What each core is busy with"
+msgstr "En qué trabaja cada núcleo"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:366
+msgid "What to do"
+msgstr "Qué hacer"
+
+#: htdocs/luci-static/resources/aether-dash.js:1200
+msgid "Wi-Fi clients"
+msgstr "Clientes Wi-Fi"
+
+#: htdocs/luci-static/resources/aether-dash.js:152
+msgid "Wi-Fi devices by signal strength"
+msgstr "Dispositivos Wi-Fi según la intensidad de la señal"
+
+#: htdocs/luci-static/resources/aether-lib.js:156
+msgid "Wi-Fi radio"
+msgstr "Radio Wi-Fi"
+
+#: htdocs/luci-static/resources/aether-dash.js:189
+#: htdocs/luci-static/resources/aether-dash.js:190
+msgid "Wi-Fi signal"
+msgstr "Señal Wi-Fi"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:236
+msgid "Wi-Fi stays off until something turns it on. Add a second task for that."
+msgstr "El Wi-Fi sigue apagado hasta que algo lo encienda. Añada una segunda tarea para eso."
+
+#: root/usr/share/luci/menu.d/luci-theme-aether.json:19
+msgid "Wireless"
+msgstr "Inalámbrico"
+
+#: htdocs/luci-static/resources/aether-dash.js:1190
+msgid "Wireless settings"
+msgstr "Ajustes de Wi-Fi"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:334
+msgid "Worth trying another"
+msgstr "Conviene probar otro"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:320
+msgid "You are not using them now."
+msgstr "Ahora no los está usando."
+
+#: htdocs/luci-static/resources/view/aether/rt.js:320
+msgid "You are using them now (channel %d, %d MHz wide)."
+msgstr "Ahora los está usando (canal %d, %d MHz de ancho)."
+
+#: htdocs/luci-static/resources/view/aether/cron.js:234
+msgid "You have unsaved changes in the text below. Save or discard them first."
+msgstr "Hay cambios sin guardar en el texto de abajo. Guárdelos o descártelos primero."
+
+#: ucode/template/themes/aether/header.ut:102
+msgid "You must enable JavaScript in your browser or LuCI will not work properly."
+msgstr ""
+
+#: htdocs/luci-static/resources/view/aether/rt.js:478
+msgid "Your own gadgets"
+msgstr "Sus propios aparatos"
+
+#: htdocs/luci-static/resources/aether-dash.js:862
+msgid "air %d%% busy, %s"
+msgstr "canal al %d%%, %s"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:206
+msgid "apps"
+msgstr "aplicaciones"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:109
+msgid "at %d minute past"
+msgid_plural "at %d minutes past"
+msgstr[0] "%d minuto después"
+msgstr[1] "%d minutos después"
+
+#: htdocs/luci-static/resources/aether-dash.js:1163
+msgid "cable, %s"
+msgstr "cable, %s"
+
+#: htdocs/luci-static/resources/aether-dash.js:861
+msgid "ch %s • %s MHz"
+msgstr "can. %s • %s MHz"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:449
+msgid "ch %s • %s MHz • %s"
+msgstr "can. %s • %s MHz • %s"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:472
+msgid "change it ›"
+msgstr "cambiarlo ›"
+
+#: htdocs/luci-static/resources/aether-dash.js:856
+#: htdocs/luci-static/resources/view/aether/rt.js:451
+msgctxt "airtime"
+msgid "clear"
+msgstr "despejado"
+
+#: htdocs/luci-static/resources/aether-dash.js:197
+msgid "click anything to inspect it"
+msgstr "pulse cualquier elemento para verlo"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:305
+msgid "click one to graph it"
+msgstr "pulse uno para ver su gráfica"
+
+#: htdocs/luci-static/resources/aether-dash.js:190
+msgid "closer = stronger"
+msgstr "más cerca = más fuerte"
+
+#: htdocs/luci-static/resources/aether-dash.js:1166
+msgid "counted for the whole port (%d devices)"
+msgstr "se cuenta para todo el puerto (%d dispositivos)"
+
+#: htdocs/luci-static/resources/aether-dash.js:856
+msgid "crowded"
+msgstr "saturado"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:451
+msgid "crowded, neighbours count too"
+msgstr "saturado, los vecinos también cuentan"
+
+#: htdocs/luci-static/resources/aether-dash.js:779
+#: htdocs/luci-static/resources/aether-dash.js:1089
+#: htdocs/luci-static/resources/aether-dash.js:1198
+msgctxt "link"
+msgid "down"
+msgstr "caído"
+
+#: htdocs/luci-static/resources/aether-dash.js:1153
+#: htdocs/luci-static/resources/view/aether/rt.js:425
+msgid "fair"
+msgstr "aceptable"
+
+#: htdocs/luci-static/resources/aether-dash.js:213
+msgid "history ›"
+msgstr "historial ›"
+
+#: htdocs/luci-static/resources/aether-dash.js:376
+#: htdocs/luci-static/resources/view/aether/rt.js:546
+msgid "limit %s"
+msgstr "límite %s"
+
+#: htdocs/luci-static/resources/aether-dash.js:185
+msgid "live graphs ›"
+msgstr "gráficas en vivo ›"
+
+#: htdocs/luci-static/resources/aether-dash.js:412
+msgid "load %s"
+msgstr "carga %s"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:606
+msgid "low %s high %s"
+msgstr "mín. %s  máx. %s"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:451
+msgid "measuring"
+msgstr "midiendo"
+
+#: htdocs/luci-static/resources/aether-dash.js:856
+msgid "moderate"
+msgstr "moderado"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:451
+msgid "moderate, neighbours count too"
+msgstr "moderado, los vecinos también cuentan"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:194
+msgid "more work than cores"
+msgstr "más trabajo que núcleos"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:207
+msgid "moving packets"
+msgstr "mover paquetes"
+
+#: htdocs/luci-static/resources/aether-dash.js:738
+msgid "no link"
+msgstr ""
+
+#: htdocs/luci-static/resources/aether-dash.js:778
+msgid "none"
+msgstr ""
+
+#: htdocs/luci-static/resources/aether-dash.js:372
+msgid "of %1024.0mB, cache excluded"
+msgstr "de %1024.0mB, sin contar la caché"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:194
+msgid "of %d before work queues up"
+msgstr "de %d antes de que se acumule trabajo"
+
+#: htdocs/luci-static/resources/aether-dash.js:381
+msgid "on Wi-Fi • %d DHCP lease"
+msgid_plural "on Wi-Fi • %d DHCP leases"
+msgstr[0] "en Wi-Fi • %d concesión DHCP"
+msgstr[1] "en Wi-Fi • %d concesiones DHCP"
+
+#: htdocs/luci-static/resources/view/aether/cron.js:109
+msgid "on the hour"
+msgstr "en punto"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:549
+msgid "ping and the rest"
+msgstr "ping y lo demás"
+
+#: htdocs/luci-static/resources/aether-dash.js:1020
+msgctxt "map"
+msgid "port"
+msgstr "puerto"
+
+#: htdocs/luci-static/resources/aether-dash.js:1087
+#: htdocs/luci-static/resources/aether-dash.js:1198
+msgid "router"
+msgstr "router"
+
+#: htdocs/luci-static/resources/aether-dash.js:1019
+msgctxt "map"
+msgid "shared"
+msgstr "compartido"
+
+#: htdocs/luci-static/resources/aether-dash.js:1153
+#: htdocs/luci-static/resources/view/aether/rt.js:425
+msgid "strong"
+msgstr "fuerte"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:206
+msgid "system"
+msgstr "sistema"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:548
+msgid "video calls, streaming, DNS"
+msgstr "videollamadas, streaming, DNS"
+
+#: htdocs/luci-static/resources/aether-dash.js:1153
+#: htdocs/luci-static/resources/view/aether/rt.js:425
+msgid "weak"
+msgstr "débil"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:547
+msgid "web, downloads, apps"
+msgstr "web, descargas, aplicaciones"
+
+#: htdocs/luci-static/resources/view/aether/rt.js:565
+msgid "who opened them"
+msgstr "quién las abrió"
+
+msgid "A line this page cannot read"
+msgstr "Una línea que esta página no puede leer"
+
+msgid "It may still run. Change it in the text below."
+msgstr "Puede que se ejecute igualmente. Cámbiela en el texto de abajo."
+
+msgid "open"
+msgstr "abierta"
+
+msgid "encrypted"
+msgstr "cifrada"
+
+msgid "Reserved address"
+msgstr "Dirección reservada"
+
+msgid "Down rate"
+msgstr "Velocidad de bajada"
+
+msgid "Up rate"
+msgstr "Velocidad de subida"
+
+msgid "Hostname"
+msgstr "Nombre de host"
+
+msgid "Address"
+msgstr "Dirección"
+
+msgid "reserved"
+msgstr "reservada"
+
+msgid "DHCP, %t left"
+msgstr "DHCP, quedan %t"
+
+msgid "DHCP"
+msgstr "DHCP"
+
+msgid "set on the device"
+msgstr "configurada en el dispositivo"
+
+msgid "Reserved addresses"
+msgstr "Direcciones reservadas"
+
+msgid "Noise"
+msgstr "Ruido"
+
+msgid "Tx power"
+msgstr "Potencia de transmisión"
+
+msgid "Modes"
+msgstr "Modos"
+
+msgid "Hardware"
+msgstr "Hardware"
+
+msgid "Security"
+msgstr "Seguridad"
+
+msgid "Mode"
+msgstr "Modo"
+
+msgid "Radio"
+msgstr "Radio"
+
+#, c-format
+msgid "Keep %s for this device"
+msgstr "Reservar %s para este dispositivo"
+
+#, c-format
+msgid "Reserve %s"
+msgstr "Reservar %s"
+
+#, c-format
+msgid "Could not reserve the address: %s"
+msgstr "No se pudo reservar la dirección: %s"
+
+#, c-format
+msgid "%s uplink"
+msgstr "enlace %s"
+
+#, c-format
+msgid "air %d%%"
+msgstr "aire %d%%"
+
+#, c-format
+msgid "+%d upstream"
+msgstr "+%d aguas arriba"
+
+msgid "Airtime busy"
+msgstr "Tiempo de aire ocupado"
+
+msgid "Upstream"
+msgstr "Aguas arriba"
+
+#, c-format
+msgid "gateway shown, %d more seen through it"
+msgstr "se muestra la puerta de enlace, %d más detrás de ella"
+
+msgid "IPv6 prefix"
+msgstr "Prefijo IPv6"
+
+msgid "DHCP leases"
+msgstr "Concesiones DHCP"
+
+#, c-format
+msgid "%d IPv4, %d IPv6"
+msgstr "%d IPv4, %d IPv6"
+
+msgid "Not on the map"
+msgstr "Fuera del mapa"
+
+msgid "interfaces ›"
+msgstr "interfaces ›"
+
+msgid "up"
+msgstr "activa"
+
+msgid "connected"
+msgstr "conectada"
+
+msgid "waiting for peer"
+msgstr "esperando al par"
+
+msgid "no peers"
+msgstr "sin pares"
+
+#, c-format
+msgid "last handshake %s ago"
+msgstr "último saludo hace %s"
+
+#, c-format
+msgid "up for %s"
+msgstr "activa desde hace %s"
+
+msgid "hot"
+msgstr "caliente"
+
+msgid "warm"
+msgstr "templada"
+
+msgid "normal"
+msgstr "normal"
+
+#, c-format
+msgid "Normal below %s, warm from %s, hot from %s. Limit %s."
+msgstr "Normal por debajo de %s, templada desde %s, caliente desde %s. Límite %s."
+
+msgid "Reading the queues…"
+msgstr "Leyendo las colas…"
+
+msgid "Live queues"
+msgstr "Colas en vivo"
+
+msgid "updates every second"
+msgstr "se actualiza cada segundo"
+
+msgid "SQM is not running right now. Turn it on below and save, and its queues show up here."
+msgstr "SQM no está en marcha. Actívelo abajo y guarde, y sus colas aparecerán aquí."
+
+msgid "All traffic"
+msgstr "Todo el tráfico"
+
+msgid "Bulk"
+msgstr "Masivo"
+
+msgid "Best effort"
+msgstr "Mejor esfuerzo"
+
+msgid "Video"
+msgstr "Vídeo"
+
+msgid "Voice"
+msgstr "Voz"
+
+#, c-format
+msgid "Class %d"
+msgstr "Clase %d"
+
+msgid "Download"
+msgstr "Bajada"
+
+msgid "Upload"
+msgstr "Subida"
+
+#, c-format
+msgid "%s now, shaped to %s"
+msgstr "%s ahora, limitado a %s"
+
+msgid "no limit"
+msgstr "sin límite"
+
+msgid "Traffic class"
+msgstr "Clase de tráfico"
+
+msgid "Delay"
+msgstr "Retardo"
+
+msgid "Peak"
+msgstr "Pico"
+
+msgid "Target"
+msgstr "Objetivo"
+
+msgid "ECN marked"
+msgstr "Marcados ECN"
+
+msgid "Flows"
+msgstr "Flujos"
+
+#, c-format
+msgid "Queued: %s"
+msgstr "En cola: %s"
+
+#, c-format
+msgid "ACKs filtered: %s"
+msgstr "ACK filtrados: %s"
+
+msgid "Delay is how long packets wait in the queue. Green is under cake's target."
+msgstr "El retardo es cuánto esperan los paquetes en la cola. Verde es por debajo del objetivo de cake."
+
+msgid "Add"
+msgstr "Añadir"
+
+msgid "Bridge"
+msgstr "Puente"
+
+msgid "Click + Add to monitor an interface"
+msgstr "Pulsa + Añadir para supervisar una interfaz"
+
+msgid "Connector"
+msgstr "Conector"
+
+msgid "Interfaces"
+msgstr "Interfaces"
+
+msgid "Module"
+msgstr "Módulo"
+
+msgid "Protocol"
+msgstr "Protocolo"
+
+msgid "Select interfaces to monitor (saved in this browser)"
+msgstr "Elige las interfaces que quieres supervisar (se guarda en este navegador)"
+
+msgid "offline"
+msgstr "sin conexión"
